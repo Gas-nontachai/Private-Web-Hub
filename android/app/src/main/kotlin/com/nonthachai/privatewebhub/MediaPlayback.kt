@@ -111,6 +111,11 @@ class MediaPlayback(private val activity: MainActivity, private val channel: Met
             pipParams()
         }
     }
+    private fun aspectRatio(): Rational {
+        val ratio = state.optDouble("aspectRatio", 16.0 / 9)
+            .takeIf { it.isFinite() && it > 0 } ?: (16.0 / 9)
+        return Rational((ratio.coerceIn(1.0 / 2.39, 2.39) * 1000).toInt(), 1000)
+    }
     private fun pipParams() {
         if (!supported || !activity.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) return
         val audio = Intent(activity, MainActivity::class.java).apply {
@@ -122,7 +127,7 @@ class MediaPlayback(private val activity: MainActivity, private val channel: Met
         val toggle = PlaybackService.pending(activity, if (playing) "pause" else "play")
         val play = RemoteAction(Icon.createWithResource(activity, if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play),
             if (playing) "พัก" else "เล่น", "เล่น / พัก", toggle)
-        val builder = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).setActions(listOf(play, headphone))
+        val builder = PictureInPictureParams.Builder().setAspectRatio(aspectRatio()).setActions(listOf(play, headphone))
         if (Build.VERSION.SDK_INT >= 31) builder.setAutoEnterEnabled(owner != null && playing && state.optBoolean("video") && !audioOnly)
         try { activity.setPictureInPictureParams(builder.build()) } catch (_: IllegalStateException) { }
     }
@@ -133,7 +138,7 @@ class MediaPlayback(private val activity: MainActivity, private val channel: Met
             return
         }
         if (Build.VERSION.SDK_INT < 31 && activity.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
-            try { activity.enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build()) }
+            try { activity.enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(aspectRatio()).build()) }
             catch (_: IllegalStateException) { }
         }
     }

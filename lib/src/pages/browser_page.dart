@@ -162,7 +162,7 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
         MediaPlayback.instance.attach(
           _mediaOwner,
           widget.catalog.allowedHosts,
-          allowSkip: const {'เพลง', 'วิดีโอ'}.contains(widget.site.category),
+          allowSkip: const {'youtube', 'youtube-music'}.contains(widget.site.id),
         ),
       );
     }

@@ -3,15 +3,15 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 const source = fs.readFileSync('assets/runtime/media_runtime.js', 'utf8');
-function fixture() {
+function fixture(nextSelector = '.ytp-next-button') {
   let plays=0, pauses=0, nextClicks=0, styles=0;
   const classes = new Set();
   const video={isConnected:true,ended:false,paused:false,readyState:4,tagName:'VIDEO',currentTime:12,duration:120,
     play(){plays++;this.paused=false;return Promise.resolve();},pause(){pauses++;this.paused=true;}};
   const next={disabled:false,getAttribute:()=>null,getClientRects:()=>[{}],click:()=>nextClicks++};
-  const env={window:{},navigator:{mediaSession:{metadata:{title:'Test song',artist:'Artist'}}},document:{
+  const env={window:{outerWidth:228,outerHeight:128,dispatchEvent(){}},location:{hostname:"m.youtube.com"},screen:{width:1080,height:2400},Event:class {constructor(type){this.type=type;}},navigator:{mediaSession:{metadata:{title:'Test song',artist:'Artist'}}},document:{
     title:'Page',createElement:()=>({}),documentElement:{appendChild(){styles++;},classList:{toggle(name,on){if(on)classes.add(name);else classes.delete(name);}}},
-    querySelectorAll:()=>[video],querySelector:selector=>selector==='.ytp-next-button'?next:null,
+    querySelectorAll:()=>[video],querySelector:selector=>selector===nextSelector?next:null,
   }};
   vm.createContext(env);
   vm.runInContext(source,env);
@@ -37,4 +37,48 @@ test('runtime is idempotent and PiP restores page styling; invalid times stay fi
   api.pip(false);assert(!classes.has('mv-media-pip'));
   video.duration=Infinity;video.currentTime=NaN;
   assert.equal(api.snapshot().duration,0);assert.equal(api.snapshot().position,0);
+});
+
+test('mobile YouTube skip buttons remain available when player controls are hidden',()=>{
+  const {api,next,stats}=fixture('button.player-middle-controls-prev-next-button[aria-label="Next video"]');
+  assert.equal(api.snapshot().next,true);
+  next.getClientRects=()=>[];
+  assert.equal(api.snapshot().next,true);
+  api.command('next');assert.equal(stats().nextClicks,1);
+  next.disabled=true;
+  assert.equal(api.snapshot().next,false);
+});
+
+test('native PiP keeps YouTube resize detection from pausing playback and restores dimensions',()=>{
+  const {env,api}=fixture();
+  api.pip(true);
+  assert.equal(env.window.outerWidth,1080);
+  assert.equal(env.window.outerHeight,2400);
+  api.pip(true);
+  api.pip(false);
+  assert.equal(env.window.outerWidth,228);
+  assert.equal(env.window.outerHeight,128);
+  env.location.hostname='example.com';
+  api.pip(true);
+  assert.equal(env.window.outerWidth,228);
+});
+
+test('YouTube Music audio uses square artwork and switches to real video dimensions',()=>{
+  const {env,api,video}=fixture();
+  env.location.hostname='music.youtube.com';
+  video.videoWidth=0;video.videoHeight=0;
+  const cover={currentSrc:'https://example.com/cover.jpg',naturalWidth:544,naturalHeight:544};
+  const overlay={src:'',hidden:true};
+  env.document.createElement=()=>overlay;
+  env.document.querySelector=selector=>selector==='ytmusic-player #song-image img'?cover:null;
+  assert.equal(api.snapshot().aspectRatio,1);
+  api.pip(true);
+  assert.equal(overlay.src,cover.currentSrc);
+  assert.equal(overlay.hidden,false);
+  cover.currentSrc='https://example.com/next.jpg';api.snapshot();
+  assert.equal(overlay.src,cover.currentSrc);
+  video.videoWidth=1920;video.videoHeight=1080;
+  assert.equal(api.snapshot().aspectRatio,16/9);
+  assert.equal(overlay.hidden,true);
+  api.pip(false);assert.equal(overlay.hidden,true);
 });
