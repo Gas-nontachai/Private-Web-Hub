@@ -2,12 +2,12 @@
 const websites = [
   {
     "name": "SerieDay",
-    "url": "https://www.serieday-z.com/",
+    "url": "https://www.seriedays-z.com/",
     "mark": "SD"
   },
   {
     "name": "037HDD",
-    "url": "https://www.037-hdd.com/",
+    "url": "https://www.037hddmovie.net/",
     "mark": "037"
   },
   {

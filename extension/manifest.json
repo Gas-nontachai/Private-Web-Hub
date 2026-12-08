@@ -24,7 +24,9 @@
     {
       "matches": [
         "https://www.serieday-z.com/*",
-        "http://www.serieday-z.com/*"
+        "http://www.serieday-z.com/*",
+        "https://www.seriedays-z.com/*",
+        "http://www.seriedays-z.com/*"
       ],
       "css": [
         "rules/serieday.css"
@@ -35,7 +37,9 @@
     {
       "matches": [
         "https://www.037-hdd.com/*",
-        "http://www.037-hdd.com/*"
+        "http://www.037-hdd.com/*",
+        "https://www.037hddmovie.net/*",
+        "http://www.037hddmovie.net/*"
       ],
       "css": [
         "rules/037hdd.css"
