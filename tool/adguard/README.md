@@ -36,8 +36,8 @@ platform-specific **Chromium** lists: raw cross-platform sources contain
 The three pinned lists contain 612,554 rules with no conversion errors.
 Annoyances and Social filters are not enabled.
 
-The Node suite runs the actual worker with all three bundled lists under a
-192 MiB V8 old-generation limit. It also checks exceptions, redirects, scriptlets,
+The Node suite checks all three bundled lists. This is not a device memory budget.
+It also checks exceptions, redirects, scriptlets,
 Extended CSS, owned selectors, repeated injection and stale iframe responses.
 Actual Android loading and interception are checked on a 32-bit MiTV as well;
 Node matching alone is not treated as evidence of a complete device integration.
@@ -68,9 +68,14 @@ Node matching alone is not treated as evidence of a complete device integration.
 
 ## WebView limitations and failure behavior
 
-The engine is ready before a protected WebView loads. Initialization failure
-allows the page and app-owned rules to continue, with an explicit unavailable
-message. A matcher response taking longer than three seconds fails open; stale
+The engine warms up after Home's first frame and is shared across pages.
+A protected WebView waits for readiness. Startup failure stays on a cancellable
+preparation screen with Retry and an explicit option to open using site rules
+without AdGuard for that browser session. No automatic unprotected opening or
+reload occurs. Retry waits for old-host cleanup and ignores old callbacks.
+Initialization (including host startup) has a 120-second deadline; cleanup waits
+at most ten seconds per Retry. See [TV measurement instructions](../android/PERFORMANCE.md).
+A matcher response taking longer than three seconds fails open; stale
 navigation responses are discarded. No request URLs or cookies are logged.
 
 Main documents remain governed by the existing catalog navigation policy, not

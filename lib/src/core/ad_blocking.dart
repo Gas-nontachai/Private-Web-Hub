@@ -18,19 +18,46 @@ class AdGuardEngine {
   int blocked = 0;
   Future<bool>? _initializing;
   HeadlessInAppWebView? _view;
+  Future<void>? _disposing;
+  int _generation = 0;
+  int? initializationMs;
+  Map<String, num> timings = {};
   final _pending = <int, Completer<dynamic>>{};
   int _sequence = 0;
   Map<String, dynamic> redirects = {};
 
-  Future<bool> ensureReady() => state.value == AdGuardState.failed
-      ? Future.value(false)
-      : _initializing ??= _start();
+  Future<bool> ensureReady() => switch (state.value) {
+    AdGuardState.ready => Future.value(true),
+    AdGuardState.failed => Future.value(false),
+    _ => _initializing ??= _start(),
+  };
+
+  Future<bool> retry() async {
+    if (state.value != AdGuardState.failed) return ensureReady();
+    try {
+      await _disposing?.timeout(const Duration(seconds: 10));
+    } catch (_) {
+      return false;
+    }
+    if (state.value != AdGuardState.failed) return ensureReady();
+    _initializing = null;
+    state.value = AdGuardState.idle;
+    return ensureReady();
+  }
 
   Future<bool> _start() async {
+    final generation = ++_generation;
+    final watch = Stopwatch()..start();
+    error = null;
+    timings = {};
+    initializationMs = null;
     state.value = AdGuardState.loading;
     final ready = Completer<bool>();
     void fail(String message) {
-      if (state.value == AdGuardState.failed) return;
+      if (generation != _generation || state.value == AdGuardState.failed) {
+        return;
+      }
+      initializationMs = watch.elapsedMilliseconds;
       error = message;
       state.value = AdGuardState.failed;
       if (kDebugMode) debugPrint('AdGuard unavailable: $error');
@@ -39,7 +66,11 @@ class AdGuardEngine {
         if (!item.isCompleted) item.complete(null);
       }
       _pending.clear();
-      unawaited(_view?.dispose() ?? Future<void>.value());
+      final view = _view;
+      _view = null;
+      _disposing = (view?.dispose() ?? Future<void>.value()).catchError(
+        (Object _) {},
+      );
     }
 
     try {
@@ -69,11 +100,28 @@ class AdGuardEngine {
           controller.addJavaScriptHandler(
             handlerName: 'mvAdguardEngine',
             callback: (args) {
-              if (args.isEmpty || args[0] is! Map) return null;
+              if (generation != _generation ||
+                  state.value == AdGuardState.failed ||
+                  args.isEmpty ||
+                  args[0] is! Map) {
+                return null;
+              }
               final message = args[0] as Map;
               switch (message['kind']) {
                 case 'ready':
                   rules = (message['rules'] as num).toInt();
+                  initializationMs = watch.elapsedMilliseconds;
+                  final measured = message['timings'];
+                  if (measured is Map) {
+                    timings = {
+                      for (final entry in measured.entries)
+                        if (entry.key is String && entry.value is num)
+                          entry.key as String: entry.value as num,
+                    };
+                  }
+                  if (!kReleaseMode) {
+                    debugPrint('AdGuard init: ${initializationMs}ms $timings');
+                  }
                   state.value = AdGuardState.ready;
                   if (kDebugMode) debugPrint('AdGuard ready: $rules rules');
                   if (!ready.isCompleted) ready.complete(true);
@@ -108,8 +156,10 @@ class AdGuardEngine {
           action: PermissionResponseAction.DENY,
         ),
       );
-      await _view!.run();
-      return await ready.future.timeout(const Duration(seconds: 120));
+      return await (() async {
+        await _view!.run();
+        return ready.future;
+      })().timeout(const Duration(seconds: 120));
     } catch (e) {
       fail(e.toString());
       return false;
@@ -146,8 +196,16 @@ class AdGuardEngine {
     return result;
   }
 
-  Future<Map<String, dynamic>?> getPageRules(Map<String, Object?> context) =>
-      _call('getPageRules', context);
+  Future<Map<String, dynamic>?> getPageRules(
+    Map<String, Object?> context,
+  ) async {
+    final watch = Stopwatch()..start();
+    final result = await _call('getPageRules', context);
+    if (!kReleaseMode) {
+      debugPrint('AdGuard page rules: ${watch.elapsedMilliseconds}ms');
+    }
+    return result;
+  }
 }
 
 /// Android WebView exposes headers, not Chromium's resource type enum.

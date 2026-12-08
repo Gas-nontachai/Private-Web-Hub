@@ -174,7 +174,8 @@ void main() {
     expect(engine.starts, 0);
     await settings.setBlockAdsEnabled(true);
     engine.ready = false;
-    scripts = await protection.prepareScripts(site.url);
+    await expectLater(protection.prepareScripts(site.url), throwsStateError);
+    scripts = await protection.prepareScripts(site.url, useAdGuard: false);
     expect(scripts.adguard, isNull);
     expect(scripts.rules.source, contains(site.rules.first.id));
   });

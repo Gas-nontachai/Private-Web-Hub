@@ -2,6 +2,7 @@
 importScripts('engine.js');
 (async () => {
   try {
+    const started = performance.now();
     const filters = await Promise.all([2, 3, 11].map(async id => {
       const response = await fetch(`filter_${id}.json`);
       if (!response.ok) throw new Error(`Filter ${id}: HTTP ${response.status}`);
@@ -9,8 +10,10 @@ importScripts('engine.js');
     }));
     const response = await fetch('compatibility.json');
     if (!response.ok) throw new Error('Missing compatibility configuration');
-    const stats = adguard.init(filters, await response.json());
-    self.postMessage({kind:'ready',rules:stats.rules});
+    const config = await response.json();
+    const loaded = performance.now();
+    const stats = adguard.init(filters, config);
+    self.postMessage({kind:'ready',rules:stats.rules,timings:{loadMs:loaded-started,indexMs:performance.now()-loaded}});
   } catch (error) { self.postMessage({kind:'fatal',error:String(error)}); }
 })();
 self.onmessage = ({data}) => {

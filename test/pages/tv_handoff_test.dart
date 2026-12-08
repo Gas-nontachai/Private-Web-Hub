@@ -1,10 +1,12 @@
 import 'dart:io';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:movieapps/src/core/media_playback.dart';
+import 'package:movieapps/src/core/ad_blocking.dart';
 import 'package:movieapps/src/core/catalog.dart';
 import 'package:movieapps/src/core/settings.dart';
 import 'package:movieapps/src/core/tv_remote.dart';
@@ -68,7 +70,134 @@ class _Controller extends PlatformInAppWebViewController {
   }) {}
 }
 
+class _StartingEngine extends AdGuardEngine {
+  Completer<bool> initialization = Completer<bool>();
+  int retries = 0;
+  int requests = 0;
+  @override
+  Future<bool> ensureReady() => initialization.future;
+  @override
+  Future<bool> retry() {
+    retries++;
+    initialization = Completer<bool>();
+    return initialization.future;
+  }
+
+  @override
+  Future<Map<String, dynamic>?> evaluateRequest(
+    Map<String, Object?> context,
+  ) async {
+    requests++;
+    return {'block': true};
+  }
+
+  @override
+  Future<Map<String, dynamic>?> getPageRules(
+    Map<String, Object?> context,
+  ) async => {'css': [], 'extended': [], 'scripts': []};
+}
+
 void main() {
+  for (final action in ['cancel', 'retry', 'continue']) {
+    testWidgets(
+      'AdGuard startup supports $action without opening an unprotected page automatically',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final settings = await SiteSettings.load();
+        final engine = _StartingEngine();
+        final platform = _WebPlatform();
+        final previous = InAppWebViewPlatform.instance;
+        InAppWebViewPlatform.instance = platform;
+        addTearDown(() {
+          if (previous != null) InAppWebViewPlatform.instance = previous;
+        });
+        final catalog = Catalog.parse(
+          File('assets/catalog/websites.json').readAsStringSync(),
+        );
+        await tester.runAsync(
+          () => Future.wait([
+            rootBundle.loadString('assets/runtime/rule_runtime.js'),
+            rootBundle.loadString('assets/adguard/page.js'),
+          ]),
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => BrowserPage(
+                      site: catalog.sites.first,
+                      catalog: catalog,
+                      settings: settings,
+                      adGuardEngine: engine,
+                    ),
+                  ),
+                ),
+                child: const Text('Open test site'),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Open test site'));
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 350));
+        expect(platform.views, isEmpty);
+        expect(find.textContaining('จะเปิดเว็บให้อัตโนมัติ'), findsOneWidget);
+        if (action == 'cancel') {
+          await tester.tap(find.text('กลับ'));
+          engine.initialization.complete(true);
+          await tester.pumpAndSettle();
+        } else {
+          engine.initialization.complete(false);
+          await tester.pumpAndSettle();
+          expect(platform.views, isEmpty);
+          expect(find.textContaining('ยังไม่ได้เปิดเว็บไซต์'), findsOneWidget);
+          if (action == 'retry') {
+            await tester.tap(find.text('ลองอีกครั้ง'));
+            await tester.pump();
+            expect(engine.retries, 1);
+            expect(platform.views, isEmpty);
+            engine.initialization.complete(true);
+          } else {
+            await tester.tap(find.text('เปิดด้วยกฎเฉพาะเว็บ (ไม่มี AdGuard)'));
+          }
+        }
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+        }
+        expect(platform.views.length, action == 'cancel' ? 0 : 1);
+        if (action != 'cancel') {
+          expect(
+            platform.views.single.params.initialUserScripts!.length,
+            action == 'retry' ? 2 : 1,
+          );
+          expect(settings.blockAdsEnabled, true);
+          if (action == 'continue') {
+            engine.state.value = AdGuardState.ready;
+            final view = platform.views.single;
+            final controller = view
+                .controllerFromPlatform<InAppWebViewController>(_Controller());
+            final response = await view.params.shouldInterceptRequest!(
+              controller,
+              WebResourceRequest(url: WebUri('https://ads.example/ad.js')),
+            );
+            expect(response, isNull);
+            expect(engine.requests, 0);
+            await tester.pump();
+            expect(platform.views, hasLength(1));
+          }
+        }
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
   for (final accepted in [true, false]) {
     testWidgets(
       'source WebView is disposed only after TV accepts page ($accepted)',

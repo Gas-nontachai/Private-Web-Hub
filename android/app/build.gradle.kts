@@ -68,6 +68,10 @@ android {
             applicationIdSuffix = ".tvpreview"
             resValue("string", "app_name", "Movie.exe TV Preview")
         }
+        getByName("profile") {
+            applicationIdSuffix = ".tvpreview"
+            resValue("string", "app_name", "Movie.exe TV Preview")
+        }
         release {
             signingConfig = signingConfigs.getByName("release")
         }

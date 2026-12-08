@@ -8,12 +8,14 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/catalog.dart';
+import '../core/ad_blocking.dart';
 import '../core/browser_protection.dart';
 import '../core/settings.dart';
 import '../core/media_playback.dart';
 import '../core/tv_remote.dart';
 import 'tv_remote_page.dart';
 import '../widgets/adguard_controls.dart';
+import '../widgets/adguard_status.dart';
 
 enum BrowserLoadState { loading, loaded, failed }
 
@@ -27,6 +29,7 @@ class BrowserPage extends StatefulWidget {
     this.onLoadStateChanged,
     this.handleSystemBack = true,
     this.loadTimeout,
+    this.adGuardEngine,
   });
   final Site site;
   final Catalog catalog;
@@ -35,6 +38,7 @@ class BrowserPage extends StatefulWidget {
   final ValueChanged<BrowserLoadState>? onLoadStateChanged;
   final bool handleSystemBack;
   final Duration? loadTimeout;
+  final AdGuardEngine? adGuardEngine;
 
   @override
   State<BrowserPage> createState() => _BrowserPageState();
@@ -55,10 +59,15 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
   int _navigationEpoch = 0;
   Uri? _currentUrl;
   String _settingsSnapshot = '';
+  int _preparationGeneration = 0;
+  bool _preparationFailed = false;
+  bool _bypassAdGuard = false;
+  AdGuardEngine get _engine => widget.adGuardEngine ?? AdGuardEngine.instance;
   BrowserProtection get _protection => BrowserProtection(
     catalog: widget.catalog,
     site: widget.site,
     settings: widget.settings,
+    engine: _engine,
   );
 
   Future<void> _reloadProtection() async {
@@ -70,6 +79,7 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
     if (_supportsMedia) await MediaPlayback.instance.detach(_mediaOwner);
     if (!mounted) return;
     setState(() {
+      _bypassAdGuard = false;
       _script = null;
       _adguardScript = null;
       _controller = null;
@@ -215,16 +225,29 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
     _prepareScript();
   }
 
-  Future<void> _prepareScript() async {
+  Future<void> _prepareScript({bool retry = false, bool bypass = false}) async {
+    final generation = ++_preparationGeneration;
+    _bypassAdGuard = bypass;
     _settingsSnapshot = _protection.settingsSnapshot;
-    final scripts = await _protection.prepareScripts(
-      _resumeUrl ?? widget.initialUrl ?? widget.site.url,
-    );
-    if (!mounted) return;
-    setState(() {
-      _adguardScript = scripts.adguard;
-      _script = scripts.rules;
-    });
+    setState(() => _preparationFailed = false);
+    try {
+      if (retry && widget.settings.blockAdsEnabled) await _engine.retry();
+      if (!mounted || generation != _preparationGeneration) return;
+      final scripts = await _protection.prepareScripts(
+        _resumeUrl ?? widget.initialUrl ?? widget.site.url,
+        useAdGuard: !bypass,
+      );
+      if (!mounted || generation != _preparationGeneration) return;
+      setState(() {
+        _adguardScript = scripts.adguard;
+        _script = scripts.rules;
+      });
+    } catch (_) {
+      if (mounted && generation == _preparationGeneration) {
+        setState(() => _preparationFailed = true);
+        _loadState(BrowserLoadState.failed);
+      }
+    }
   }
 
   @override
@@ -270,6 +293,7 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
         if (c != null && await c.canGoBack()) {
           await c.goBack();
         } else if (context.mounted) {
+          _preparationGeneration++;
           Navigator.of(context).pop();
         }
       },
@@ -348,9 +372,10 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
                   IconButton(
                     tooltip: 'Home',
                     icon: const Icon(Icons.home),
-                    onPressed: () =>
-                        Navigator.of(context)
-                            .popUntil((route) => route.isFirst),
+                    onPressed: () {
+                      _preparationGeneration++;
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                    },
                   ),
                   PopupMenuButton<String>(
                     tooltip: 'Save page',
@@ -421,15 +446,15 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
                 ),
               )
             : script == null
-            ? const Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircularProgressIndicator(),
-                    SizedBox(height: 16),
-                    Text('กำลังเตรียมตัวกรองและหน้าเว็บ…'),
-                  ],
-                ),
+            ? BrowserPreparation(
+                siteName: widget.site.name,
+                failed: _preparationFailed,
+                onCancel: () {
+                  _preparationGeneration++;
+                  Navigator.of(context).pop();
+                },
+                onRetry: () => _prepareScript(retry: true),
+                onContinue: () => _prepareScript(bypass: true),
               )
             : Stack(
                 children: [
@@ -469,7 +494,8 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
                       c.addJavaScriptHandler(
                         handlerName: 'mvAdguardRules',
                         callback: (args) async {
-                          if (!widget.settings.blockAdsEnabled ||
+                          if (_bypassAdGuard ||
+                              !widget.settings.blockAdsEnabled ||
                               args.isEmpty ||
                               args[0] is! String) {
                             return null;
@@ -492,6 +518,7 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
                       );
                     },
                     shouldInterceptRequest: (_, request) {
+                      if (_bypassAdGuard) return Future.value(null);
                       final epoch = _navigationEpoch;
                       return _protection.interceptRequest(
                         request,
@@ -598,7 +625,7 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
                         child: Padding(
                           padding: EdgeInsets.all(12),
                           child: Text(
-                            'AdGuard ไม่พร้อมใช้งาน · กฎเฉพาะเว็บยังทำงาน',
+                            'ไม่มี AdGuard สำหรับหน้านี้ · กฎเฉพาะเว็บยังทำงาน',
                           ),
                         ),
                       ),

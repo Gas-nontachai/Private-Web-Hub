@@ -64,13 +64,17 @@ class BrowserProtection {
   }
 
   Future<({UserScript rules, UserScript? adguard})> prepareScripts(
-    Uri initial,
-  ) async {
+    Uri initial, {
+    bool useAdGuard = true,
+  }) async {
     final template = await rootBundle.loadString(
       'assets/runtime/rule_runtime.js',
     );
     UserScript? adguardScript;
-    if (settings.blockAdsEnabled && await _engine.ensureReady()) {
+    if (useAdGuard && settings.blockAdsEnabled) {
+      if (!await _engine.ensureReady()) {
+        throw StateError('AdGuard unavailable');
+      }
       final page = await rootBundle.loadString('assets/adguard/page.js');
       final rules = await pageRules(initial.toString(), null);
       final owned = <String, List<String>>{};
