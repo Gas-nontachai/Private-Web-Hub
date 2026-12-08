@@ -310,10 +310,10 @@ Off-screen or unavailable bridge attempts do not consume the retry budget; each
 new visible ad resets it. Changes belong in the catalog and runtime templates;
 run `python3 tool/generate_shared.py` to update both platform outputs.
 
-### Mobile background playback preview
+### Mobile background playback
 
-This experiment is enabled only in debug builds pending real-device validation.
-This feature is enabled only in debug previews until real-device validation.
+This feature is enabled in Android mobile debug and release builds; extended
+real-device validation is still pending.
 Android mobile (API 26+) retains the current WebView player when leaving for PiP
 or audio-only playback. While video is playing, press Android Home to enter PiP;
 tap its headphones action to continue without the floating window. The media
@@ -331,7 +331,7 @@ audio focus; unplugging audio pauses playback. Poll results are bound to the
 current owner/navigation. Only catalog HTTPS hosts are inspected. The first
 adapter reads top-document HTML video/audio: cross-origin iframe players, DRM,
 site background restrictions and device battery policies still need separate
-validation. Metadata currently uses title/artist without downloading artwork.
+validation. The notification includes title, artist and supported artwork.
 
 Checks: `node --test tool/tests/test_media_runtime.cjs`, `flutter analyze`,
 `flutter test`, and an Android debug APK build. Emulator smoke checks cover PiP,

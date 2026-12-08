@@ -47,7 +47,10 @@ class BrowserPage extends StatefulWidget {
 class _BrowserPageState extends State<BrowserPage> with RouteAware {
   static const _tapChannel = MethodChannel('mv/tap');
   final _mediaOwner = MediaPlayback.newOwner();
-  bool get _supportsMedia => kDebugMode && !TvRemoteLink.instance.isTv;
+  bool get _supportsMedia =>
+      !kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.android &&
+      !TvRemoteLink.instance.isTv;
   void _mediaChanged() {
     if (mounted) setState(() {});
   }

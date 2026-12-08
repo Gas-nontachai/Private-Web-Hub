@@ -31,7 +31,7 @@ class MediaPlayback(private val activity: MainActivity, private val channel: Met
     private var attempts = 0
     private var generation = 0
     val playing get() = state.optBoolean("playing")
-    private val supported get() = (activity.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) && Build.VERSION.SDK_INT >= 26 && !activity.isTelevision
+    private val supported get() = Build.VERSION.SDK_INT >= 26 && !activity.isTelevision
     private val poll = object : Runnable {
         override fun run() {
             if (owner == null) return
