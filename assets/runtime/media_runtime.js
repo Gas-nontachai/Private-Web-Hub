@@ -46,6 +46,14 @@
     snapshot() {
       const el = media();
       const metadata = navigator.mediaSession?.metadata;
+      const youtube = location.hostname === 'youtube.com' || location.hostname.endsWith('.youtube.com');
+      const music = location.hostname === 'music.youtube.com';
+      const data = youtube ? document.querySelector('#movie_player')?.getVideoData?.() : null;
+      const title = music ? document.querySelector('ytmusic-player-bar .title')?.textContent?.trim() : '';
+      const artist = music ? document.querySelector('ytmusic-player-bar .byline')?.textContent?.trim() : '';
+      const cover = music ? document.querySelector('ytmusic-player #song-image img')?.currentSrc : '';
+      const thumbnail = /^[\w-]{11}$/.test(data?.video_id || '')
+        ? `https://i.ytimg.com/vi/${data.video_id}/hqdefault.jpg` : '';
       return {
         available: !!el,
         playing: !!el && !el.paused && !el.ended,
@@ -53,8 +61,9 @@
         video: el?.tagName === 'VIDEO',
         next: !!skipButton('next'),
         previous: !!skipButton('previous'),
-        title: String(metadata?.title || document.title || 'Movie.exe').slice(0, 200),
-        artist: String(metadata?.artist || '').slice(0, 200),
+        title: String(title || metadata?.title || data?.title || document.title || 'Movie.exe').slice(0, 200),
+        artist: String(artist || metadata?.artist || data?.author || '').slice(0, 200),
+        artwork: String(cover || metadata?.artwork?.[0]?.src || thumbnail || '').slice(0, 2048),
         position: Number.isFinite(el?.currentTime) ? el.currentTime : 0,
         duration: Number.isFinite(el?.duration) ? el.duration : 0,
       };

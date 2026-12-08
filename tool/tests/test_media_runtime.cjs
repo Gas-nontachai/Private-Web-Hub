@@ -82,3 +82,28 @@ test('YouTube Music audio uses square artwork and switches to real video dimensi
   assert.equal(overlay.hidden,true);
   api.pip(false);assert.equal(overlay.hidden,true);
 });
+
+test('YouTube metadata includes current media title, author and thumbnail without browser metadata',()=>{
+  const {env,api}=fixture();
+  env.navigator.mediaSession.metadata=null;
+  env.document.querySelector=selector=>selector==='#movie_player'?{getVideoData:()=>({title:'Video title',author:'Channel',video_id:'abcdefghijk'})}:null;
+  const state=api.snapshot();
+  assert.equal(state.title,'Video title');
+  assert.equal(state.artist,'Channel');
+  assert.equal(state.artwork,'https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg');
+  env.location.hostname='example.com';
+  assert.equal(api.snapshot().artwork,'');
+});
+test('Music uses song labels and cover instead of the generic page title',()=>{
+  const {env,api}=fixture();
+  env.location.hostname='music.youtube.com';env.navigator.mediaSession.metadata=null;
+  const nodes={
+    'ytmusic-player-bar .title':{textContent:'Song title'},
+    'ytmusic-player-bar .byline':{textContent:'Artist name'},
+    'ytmusic-player #song-image img':{currentSrc:'https://example.com/art.jpg'},
+  };
+  env.document.querySelector=selector=>nodes[selector]||null;
+  const state=api.snapshot();
+  assert.equal(state.title,'Song title');assert.equal(state.artist,'Artist name');
+  assert.equal(state.artwork,'https://example.com/art.jpg');
+});

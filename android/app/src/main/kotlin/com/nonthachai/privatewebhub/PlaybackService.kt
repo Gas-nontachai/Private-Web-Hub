@@ -9,6 +9,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.os.Handler
+import android.os.Looper
+import java.io.ByteArrayOutputStream
+import java.net.HttpURLConnection
+import java.net.URI
+import java.util.concurrent.Executors
 import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaSession
@@ -21,6 +29,57 @@ import java.lang.ref.WeakReference
 /** Retains the process, not a second player. Android WebView owns audio focus. */
 class PlaybackService : Service() {
     private lateinit var session: MediaSession
+    private val artworkWorker = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+    private var artworkUrl = ""
+    private var artwork: Bitmap? = null
+    private var latestState = JSONObject()
+    private var latestSkip = false
+
+    private fun loadArtwork(url: String) {
+        if (url == artworkUrl) return
+        artworkUrl = url
+        artwork = null
+        val uri = try { URI(url) } catch (_: Exception) { return }
+        val host = uri.host ?: return
+        if (uri.scheme != "https" || uri.userInfo != null || uri.port !in listOf(-1, 443) ||
+            !(host == "i.ytimg.com" || host.endsWith(".googleusercontent.com"))) return
+        artworkWorker.execute {
+            val bitmap = try {
+                val connection = uri.toURL().openConnection() as HttpURLConnection
+                connection.connectTimeout = 5000
+                connection.readTimeout = 5000
+                connection.instanceFollowRedirects = false
+                try {
+                    if (connection.responseCode != 200) null else {
+                        val bytes = connection.inputStream.use { input ->
+                            val output = ByteArrayOutputStream()
+                            val buffer = ByteArray(8192)
+                            while (output.size() <= 1024 * 1024) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                output.write(buffer, 0, count)
+                            }
+                            output.toByteArray()
+                        }
+                        if (bytes.size > 1024 * 1024) null else {
+                            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                            val options = BitmapFactory.Options().apply { inSampleSize = 1 }
+                            while (maxOf(bounds.outWidth, bounds.outHeight) / options.inSampleSize > 512) options.inSampleSize *= 2
+                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                        }
+                    }
+                } finally { connection.disconnect() }
+            } catch (_: Exception) { null }
+            main.post {
+                if (instance === this && artworkUrl == url) {
+                    artwork = bitmap
+                    update(latestState, latestSkip)
+                }
+            }
+        }
+    }
     private val noisy = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) { PlaybackService.controller?.get()?.command("pause") }
     }
@@ -50,6 +109,9 @@ class PlaybackService : Service() {
         return START_NOT_STICKY
     }
     fun update(value: JSONObject, allowSkip: Boolean) {
+        latestState = value
+        latestSkip = allowSkip
+        loadArtwork(value.optString("artwork"))
         val playing = value.optBoolean("playing")
         val next = allowSkip && value.optBoolean("next")
         val previous = allowSkip && value.optBoolean("previous")
@@ -59,10 +121,12 @@ class PlaybackService : Service() {
         session.setPlaybackState(PlaybackState.Builder().setActions(actions)
             .setState(if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
                 (value.optDouble("position", 0.0).coerceAtLeast(0.0) * 1000).toLong(), if (playing) 1f else 0f).build())
-        session.setMetadata(MediaMetadata.Builder()
+        val metadata = MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_TITLE, value.optString("title", "Movie.exe").take(200))
             .putString(MediaMetadata.METADATA_KEY_ARTIST, value.optString("artist").take(200))
-            .putLong(MediaMetadata.METADATA_KEY_DURATION, (value.optDouble("duration", 0.0).coerceAtLeast(0.0) * 1000).toLong()).build())
+            .putLong(MediaMetadata.METADATA_KEY_DURATION, (value.optDouble("duration", 0.0).coerceAtLeast(0.0) * 1000).toLong())
+        artwork?.let { metadata.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, it) }
+        session.setMetadata(metadata.build())
         val open = PendingIntent.getActivity(this, 920, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         fun action(icon: Int, title: String, command: String, enabled: Boolean = true) = Notification.Action.Builder(
             icon, title, if (enabled) pending(this, command) else null).build()
@@ -70,6 +134,7 @@ class PlaybackService : Service() {
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setContentTitle(value.optString("title", "Movie.exe").take(200))
             .setContentText(value.optString("artist").take(200))
+            .setLargeIcon(artwork)
             .setContentIntent(open).setOnlyAlertOnce(true).setOngoing(playing)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .addAction(action(android.R.drawable.ic_media_previous, "ก่อนหน้า", "previous", previous))
@@ -83,6 +148,8 @@ class PlaybackService : Service() {
     }
     override fun onTaskRemoved(rootIntent: Intent?) { PlaybackService.controller?.get()?.command("stop"); stopSelf() }
     override fun onDestroy() {
+        artworkWorker.shutdownNow()
+        main.removeCallbacksAndMessages(null)
         unregisterReceiver(noisy)
         session.release()
         instance = null
