@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter/services.dart';
 
 import 'src/core/catalog.dart';
@@ -13,11 +15,16 @@ import 'src/theme/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (const bool.fromEnvironment('TV_PERF') &&
+      !kReleaseMode &&
+      !kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.android) {
+    await InAppWebViewController.setWebContentsDebuggingEnabled(true);
+  }
   final catalog = await Catalog.load();
   final settings = await SiteSettings.load();
   await TvRemoteLink.instance.initialize();
   runApp(MainApp(catalog: catalog, settings: settings));
-  if (settings.blockAdsEnabled) unawaited(AdGuardEngine.instance.ensureReady());
 }
 
 class MainApp extends StatefulWidget {
@@ -37,6 +44,11 @@ class _MainAppState extends State<MainApp> {
     super.initState();
     link.onCommand = _command;
     link.onPairRequest = _approve;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.settings.blockAdsEnabled) {
+        unawaited(AdGuardEngine.instance.ensureReady());
+      }
+    });
   }
 
   @override

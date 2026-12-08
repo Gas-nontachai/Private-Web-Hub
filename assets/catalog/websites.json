@@ -1,15 +1,16 @@
 {
   "schemaVersion": 1,
-  "version": "2026.11.25",
+  "version": "2026.12.08",
   "sites": [
     {
       "id": "serieday",
       "name": "SerieDay",
       "category": "หนัง/ซีรี่ย์",
       "mark": "SD",
-      "url": "https://www.serieday-z.com/",
+      "url": "https://www.seriedays-z.com/",
       "hosts": [
-        "www.serieday-z.com"
+        "www.serieday-z.com",
+        "www.seriedays-z.com"
       ],
       "search": { "path": "/search_movie/", "queryKey": "keyword" },
       "enabled": true,
@@ -17,7 +18,8 @@
         {
           "id": "serieday-hide-ads",
           "hosts": [
-            "www.serieday-z.com"
+            "www.serieday-z.com",
+            "www.seriedays-z.com"
           ],
           "enabled": true,
           "actions": [
@@ -39,9 +41,10 @@
       "name": "037HDD",
       "category": "หนัง/ซีรี่ย์",
       "mark": "037",
-      "url": "https://www.037-hdd.com/",
+      "url": "https://www.037hddmovie.net/",
       "hosts": [
-        "www.037-hdd.com"
+        "www.037-hdd.com",
+        "www.037hddmovie.net"
       ],
       "search": { "path": "/", "queryKey": "s" },
       "enabled": true,
@@ -49,7 +52,8 @@
         {
           "id": "037hdd-hide-ads",
           "hosts": [
-            "www.037-hdd.com"
+            "www.037-hdd.com",
+            "www.037hddmovie.net"
           ],
           "enabled": true,
           "actions": [

@@ -36,14 +36,14 @@ void main() {
     final site = c.sites.singleWhere((s) => s.id == 'serieday');
     expect(
       buildSearchUri(site, 'รักนะ & 2026').toString(),
-      'https://www.serieday-z.com/search_movie/?keyword=%E0%B8%A3%E0%B8%B1%E0%B8%81%E0%B8%99%E0%B8%B0+%26+2026',
+      'https://www.seriedays-z.com/search_movie/?keyword=%E0%B8%A3%E0%B8%B1%E0%B8%81%E0%B8%99%E0%B8%B0+%26+2026',
     );
     expect(
       buildSearchUri(
         c.sites.singleWhere((s) => s.id == '037hdd'),
         'a+b',
       ).toString(),
-      'https://www.037-hdd.com/?s=a%2Bb',
+      'https://www.037hddmovie.net/?s=a%2Bb',
     );
     expect(
       buildSearchUri(
@@ -104,8 +104,8 @@ void main() {
       expect(
         () => Catalog.parse(
           source.replaceFirst(
-            'https://www.serieday-z.com/',
-            'http://www.serieday-z.com/',
+            'https://www.seriedays-z.com/',
+            'http://www.seriedays-z.com/',
           ),
         ),
         throwsA(isA<CatalogException>()),
@@ -135,6 +135,16 @@ void main() {
       'music.youtube.com',
     ]) {
       expect(d('https://$host/watch?v=test'), NavDecision.allowInApp);
+    }
+    for (final host in [
+      'www.037hddmovie.net',
+      'www.seriedays-z.com',
+      'accounts.google.com',
+      'accounts.youtube.com',
+    ]) {
+      expect(d('https://$host/search?q=test'), NavDecision.allowInApp);
+      expect(d('http://$host/'), NavDecision.openExternal);
+      expect(d('https://$host.evil.example/'), NavDecision.openExternal);
     }
     expect(d('https://ads.example/'), NavDecision.openExternal);
     expect(d('intent://foo'), NavDecision.openExternal);

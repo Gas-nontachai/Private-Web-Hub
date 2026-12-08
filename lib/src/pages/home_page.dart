@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/catalog.dart';
 import '../core/settings.dart';
+import '../widgets/adguard_status.dart';
 import '../core/updates.dart';
 import '../core/tv_remote.dart';
 import '../theme/theme.dart';
@@ -110,7 +111,7 @@ class _HomePageState extends State<HomePage> {
             tooltip: 'More options',
             onSelected: (value) async {
               if (value == 'settings') {
-                Navigator.of(context).push(
+                await Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => SettingsPage(
                       catalog: widget.catalog,
@@ -118,6 +119,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                 );
+                if (mounted) setState(() {});
               } else if (value == 'clear-history') {
                 final clear = await showDialog<bool>(
                   context: context,
@@ -137,13 +139,13 @@ class _HomePageState extends State<HomePage> {
                   ),
                 );
                 if (clear == true) {
-                  await widget.settings.clearHistory();
+                  await widget.settings.browsing.clearHistory();
                   if (mounted) setState(() {});
                 }
               }
             },
             itemBuilder: (_) => [
-              if (_tab == 2 && widget.settings.history.isNotEmpty)
+              if (_tab == 2 && widget.settings.browsing.history.isNotEmpty)
                 const PopupMenuItem(
                   value: 'clear-history',
                   child: Text('ล้างประวัติ'),
@@ -153,7 +155,14 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
-      body: IndexedStack(index: _tab, children: pages),
+      body: Column(
+        children: [
+          AdGuardStatus(settings: widget.settings),
+          Expanded(
+            child: IndexedStack(index: _tab, children: pages),
+          ),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (index) {

@@ -247,8 +247,11 @@ String buildRuleScript(
 
 enum NavDecision { allowInApp, openExternal }
 
-/// HTTPS-only, allowlisted hosts load in the app; everything else leaves it.
+/// HTTPS catalog and Google sign-in hosts stay in the app.
 NavDecision decideNavigation(Uri uri, Catalog catalog) {
-  final inApp = uri.scheme == 'https' && catalog.isAllowedHost(uri.host);
+  const signInHosts = {'accounts.google.com', 'accounts.youtube.com'};
+  final inApp =
+      uri.scheme == 'https' &&
+      (catalog.isAllowedHost(uri.host) || signInHosts.contains(uri.host));
   return inApp ? NavDecision.allowInApp : NavDecision.openExternal;
 }

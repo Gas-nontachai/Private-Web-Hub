@@ -17,7 +17,7 @@ Search currently displays each website's own results page in a source tab. It do
 lib/
   main.dart                  App startup
   src/
-    core/                    Catalog, local settings/history, update checks
+    core/                    Catalog, settings, browsing data, browser protection, updates
     pages/                   Home, browser, history and settings screens
     theme/                   Theme and generated design constants
 assets/
@@ -263,7 +263,7 @@ certificate. Pairing credentials are encrypted using a Keystore key and excluded
 from backups. No accounts, cloud service, casting, remote JavaScript, cookie
 transfer or playback-position sync are included.
 
-`flutter build apk --debug` creates **Movie.exe TV Preview** with application ID
+Debug and profile builds create **Movie.exe TV Preview** with application ID
 `com.nonthachai.privatewebhub.tvpreview`, which installs alongside the release app
 and keeps separate settings. CI uploads this preview APK as a downloadable artifact.
 Release APKs retain the original application ID and signing configuration.
@@ -276,6 +276,17 @@ rules), CSS/Extended CSS and scriptlets. Existing host-specific hiding and nativ
 skip controls remain independent. **Settings → AdGuard** is the master switch;
 per-site switches control requests, cosmetics and scriptlets. In a page, open the
 bookmark menu → **AdGuard และกฎเฉพาะเว็บ** and reload after changes.
+
+AdGuard warms up after Home's first frame. Home stays interactive and shows its
+status. Opening a site before it is ready waits without loading the website;
+Back cancels the opening. If preparation fails, Retry starts a new engine after
+cleanup, or the user can explicitly open that browser session with only the
+existing site rules. This choice does not turn off AdGuard globally. It does not
+automatically reload a playing page when the engine becomes ready later.
+
+TV playback diagnostics and the repeatable AdGuard/quality comparison are in
+[tool/android/PERFORMANCE.md](tool/android/PERFORMANCE.md). Playback improvement
+still needs measurements on the actual TV.
 
 The engine and filters are bundled, with no runtime remote JavaScript or filter
 downloads. WebView does not expose every extension API, so this is not complete
