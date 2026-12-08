@@ -140,6 +140,9 @@ void main() {
       'www.037hddmovie.net',
       'www.seriedays-z.com',
       'accounts.google.com',
+      'accounts.google.co.th',
+      'myaccount.google.com',
+      'gds.google.com',
       'accounts.youtube.com',
     ]) {
       expect(d('https://$host/search?q=test'), NavDecision.allowInApp);
@@ -148,6 +151,38 @@ void main() {
     }
     expect(d('https://ads.example/'), NavDecision.openExternal);
     expect(d('intent://foo'), NavDecision.openExternal);
+  });
+
+  test('YouTube account verification and return stay in-app', () {
+    final c = Catalog.parse(source);
+    final signIn = Uri.https('accounts.google.com', '/ServiceLogin', {
+      'continue': 'https://www.youtube.com/signin?next=https%3A%2F%2Fmusic.youtube.com%2F',
+      'service': 'youtube',
+    });
+    final verification = Uri.https(
+      'myaccount.google.com',
+      '/verification/selfie/precollection',
+      {
+        'service': 'youtube',
+        'next': signIn.toString(),
+        'return': signIn.toString(),
+      },
+    );
+    for (final uri in [
+      verification,
+      Uri.parse('https://gds.google.com/web/landing'),
+      signIn,
+      Uri.parse('https://accounts.youtube.com/accounts/SetSID'),
+      Uri.parse('https://accounts.google.co.th/accounts/SetSID'),
+      Uri.parse('https://www.youtube.com/signin'),
+      Uri.parse('https://music.youtube.com/'),
+    ]) {
+      expect(
+        decideNavigation(uri, c),
+        NavDecision.allowInApp,
+        reason: uri.host,
+      );
+    }
   });
 
   test('rule script only includes enabled sites', () {
