@@ -542,14 +542,28 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
                     shouldOverrideUrlLoading: (c, action) async {
                       final uri = action.request.url?.uriValue;
                       if (uri == null) return NavigationActionPolicy.CANCEL;
-                      if (decideNavigation(uri, widget.catalog) ==
-                          NavDecision.allowInApp) {
+                      final decision = decideNavigation(uri, widget.catalog);
+                      if (kDebugMode) {
+                        debugPrint(
+                          '[navigation] ${decision.name} '
+                          '${uri.scheme}://${uri.host}${uri.path} '
+                          'mainFrame=${action.isForMainFrame}',
+                        );
+                      }
+                      if (decision == NavDecision.allowInApp) {
                         return NavigationActionPolicy.ALLOW;
                       }
                       await _openExternal(uri);
                       return NavigationActionPolicy.CANCEL;
                     },
                     onLoadStart: (c, url) {
+                      if (kDebugMode && url != null) {
+                        final uri = url.uriValue;
+                        debugPrint(
+                          '[navigation] loadStart '
+                          '${uri.scheme}://${uri.host}${uri.path}',
+                        );
+                      }
                       _navigationEpoch++;
                       _currentUrl = url?.uriValue;
                       _loadTimeout?.cancel();
