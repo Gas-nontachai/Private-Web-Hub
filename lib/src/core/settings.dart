@@ -5,12 +5,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'catalog.dart';
 import 'browsing_data.dart';
+import 'website_usage.dart';
 
 /// Per-site local toggle for rules; falls back to the catalog default.
 class SiteSettings {
-  SiteSettings(this._prefs) : browsing = BrowsingData(_prefs);
+  SiteSettings(this._prefs)
+    : browsing = BrowsingData(_prefs),
+      websiteUsage = WebsiteUsage(_prefs);
   final SharedPreferences _prefs;
   final BrowsingData browsing;
+  final WebsiteUsage websiteUsage;
   final faviconRevision = ValueNotifier<int>(0);
 
   Uint8List? favicon(String siteId) {

@@ -1,35 +1,79 @@
 <!doctype html>
 <html lang="th">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Muan</title>
-    <link rel="icon" type="image/png" sizes="32x32" href="../icons/icon32.png">
-    <link rel="stylesheet" href="popup.css">
-    <script src="sites.js" defer></script>
-    <script src="popup.js" defer></script>
-    <script src="adguard.js" defer></script>
-  </head>
-  <body>
-    <main class="popup">
-      <header class="header">
-        <h1>เลือกเว็บไซต์</h1>
-        <button id="update-info" class="update-info" type="button" aria-label="ตรวจสอบเวอร์ชัน" title="ตรวจสอบเวอร์ชัน">
-          <span aria-hidden="true">i</span>
-          <span id="update-badge" class="update-badge" hidden></span>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Muan</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../icons/icon32.png">
+  <link rel="stylesheet" href="popup.css">
+  <script src="sites.js" defer></script>
+  <script src="popup.js" defer></script>
+  <script src="adguard.js" defer></script>
+</head>
+<body>
+  <main class="popup">
+    <header class="brand">
+      <div class="brand-copy"><svg class="wordmark" viewBox="58 155 468 87" role="img" aria-label="Muan"><path fill="currentColor" fill-rule="evenodd" d="M506,209L502,211L496,218L495,222L496,230L498,234L505,239L508,240L517,239L524,233L526,229L525,217L518,210Z M353,204L353,213L347,220L338,222L334,221L330,218L329,213L333,208L338,206L347,205L351,203Z M206,157L206,217L210,229L216,236L224,240L238,241L245,239L252,235L259,226L260,227L260,239L290,239L290,157L260,157L260,206L259,209L253,215L249,216L241,214L236,207L236,157Z M476,165L467,158L459,156L450,156L443,158L436,162L428,171L427,170L427,157L398,157L398,239L428,239L428,190L432,183L439,180L445,181L448,183L452,190L452,239L482,239L482,180L479,170Z M313,165L307,173L305,179L305,184L332,184L333,181L338,177L348,177L352,180L353,184L350,188L345,190L319,193L309,198L305,202L301,212L301,221L305,231L311,236L318,239L333,240L341,238L346,235L352,227L353,228L353,239L382,239L382,178L377,167L365,159L351,156L330,157L323,159Z M58,157L58,239L88,239L88,187L90,183L96,179L104,180L109,185L110,188L110,239L138,239L138,191L140,184L146,179L153,179L160,186L161,190L161,239L191,239L191,181L186,167L179,160L167,156L155,157L146,161L140,167L137,173L131,163L124,158L117,156L109,156L98,160L91,167L88,173L87,172L87,157Z"/></svg><span>CHROME EXTENSION</span></div>
+      <button class="about-button" type="button" data-page="about" aria-label="เกี่ยวกับ Muan" aria-controls="about">i<span id="update-badge" class="update-badge" hidden></span></button>
+    </header>
+    <div class="content">
+      <section id="explore" class="page" aria-labelledby="explore-heading">
+        <div class="hero">
+          <div><p class="eyebrow">YOUR ENTERTAINMENT HUB</p><h1 id="explore-heading" tabindex="-1">Ready for fun?</h1><p>วันนี้ดูอะไรดี :)</p></div>
+          <img src="../icons/icon128.png" alt="" width="62" height="62">
+        </div>
+        <button class="quick-status" type="button" data-page="protection" aria-controls="protection">
+          <span class="status-dot" aria-hidden="true"></span><span id="quick-status">กำลังเตรียม AdGuard…</span><span class="arrow" aria-hidden="true">›</span>
         </button>
-      </header>
-      <section class="adguard-panel" aria-label="ตั้งค่า AdGuard">
-        <label class="adguard-toggle"><span>AdGuard · ทั่วเว็บ</span><input id="adguard-enabled" type="checkbox" disabled></label>
-        <label class="adguard-toggle"><span>ป้องกันเว็บไซต์นี้</span><input id="adguard-site" type="checkbox" disabled></label>
-        <p id="adguard-host" class="adguard-host"></p>
-        <p id="adguard-status" class="adguard-status" role="status">กำลังเตรียมตัวกรอง…</p>
-        <p class="adguard-note">กฎเฉพาะเว็บและการกด Skip ของ Muan ทำงานแยกจาก AdGuard</p>
-        <button id="adguard-reload" type="button" hidden>โหลดหน้าเว็บใหม่</button>
-      </section>
-      <section aria-label="เว็บไซต์ที่รองรับ">
+        <div class="section-heading"><h2>เลือกเว็บไซต์</h2><span id="site-count"></span></div>
+        <div id="categories" class="categories" role="group" aria-label="หมวดหมู่เว็บไซต์"></div>
         <nav id="site-list" class="site-list" aria-label="เปิดเว็บไซต์"></nav>
       </section>
-    </main>
-  </body>
+      <section id="protection" class="page" aria-labelledby="protection-heading" hidden>
+        <p class="eyebrow">LESS DISTRACTION</p>
+        <h1 id="protection-heading" tabindex="-1">การป้องกัน</h1>
+        <p class="muted">จัดการ AdGuard บนเบราว์เซอร์ของคุณ</p>
+        <div class="protection-hero" id="protection-hero" data-state="loading">
+          <div class="shield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z"/><path d="m8 12 3 3 5-6"/></svg></div>
+          <div><h2 id="protection-title">กำลังเตรียมตัวกรอง…</h2><p id="protection-sub" class="muted">กรุณารอให้ระบบพร้อม</p></div>
+        </div>
+        <div class="panel" aria-label="ตั้งค่า AdGuard">
+          <label class="setting"><span><strong>AdGuard · ทั่วเว็บ</strong><small>ป้องกันทุกเว็บไซต์ที่รองรับ</small></span><input id="adguard-enabled" class="switch" type="checkbox" role="switch" disabled></label>
+          <label class="setting"><span><strong>ป้องกันเว็บไซต์นี้</strong><small id="adguard-host">กำลังตรวจสอบเว็บไซต์…</small></span><input id="adguard-site" class="switch" type="checkbox" role="switch" disabled></label>
+        </div>
+        <p id="adguard-status" class="status-message" role="status" aria-live="polite"></p>
+        <div id="reload-panel" class="reload-panel" hidden>
+          <p>โหลดหน้าใหม่เพื่อให้การตั้งค่ามีผลครบทุกส่วน</p>
+          <button id="adguard-reload" class="primary" type="button">↻ โหลดหน้าเว็บใหม่</button>
+        </div>
+        <details class="panel filters">
+          <summary>ตัวกรอง AdGuard <span id="adguard-rules">—</span></summary>
+          <div class="filter-content"><p>Base Filter</p><p>Tracking Protection</p><p>Mobile Ads Filter</p><small>รวมกฎเครือข่ายและกฎบนหน้าเว็บ ไม่ใช่จำนวนโฆษณาที่บล็อก</small></div>
+        </details>
+        <div class="section-heading"><h2>Muan Rules</h2><span>แยกจาก AdGuard</span></div>
+        <div class="panel rules">
+          <p>Site-specific Rules <span>อัตโนมัติ</span></p><p>Auto Skip <span>อัตโนมัติ</span></p>
+          <small>กฎเฉพาะเว็บและการกด Skip ยังทำงานแยกจาก AdGuard บนเว็บที่รองรับ ไม่มีสวิตช์แยกใน Extension</small>
+        </div>
+      </section>
+      <section id="about" class="page" aria-labelledby="about-heading" hidden>
+        <button id="about-back" class="back" type="button">‹ กลับ</button>
+        <div class="about-hero"><img src="../icons/icon128.png" alt="" width="76" height="76"><svg class="wordmark" viewBox="58 155 468 87" role="img" aria-label="Muan"><path fill="currentColor" fill-rule="evenodd" d="M506,209L502,211L496,218L495,222L496,230L498,234L505,239L508,240L517,239L524,233L526,229L525,217L518,210Z M353,204L353,213L347,220L338,222L334,221L330,218L329,213L333,208L338,206L347,205L351,203Z M206,157L206,217L210,229L216,236L224,240L238,241L245,239L252,235L259,226L260,227L260,239L290,239L290,157L260,157L260,206L259,209L253,215L249,216L241,214L236,207L236,157Z M476,165L467,158L459,156L450,156L443,158L436,162L428,171L427,170L427,157L398,157L398,239L428,239L428,190L432,183L439,180L445,181L448,183L452,190L452,239L482,239L482,180L479,170Z M313,165L307,173L305,179L305,184L332,184L333,181L338,177L348,177L352,180L353,184L350,188L345,190L319,193L309,198L305,202L301,212L301,221L305,231L311,236L318,239L333,240L341,238L346,235L352,227L353,228L353,239L382,239L382,178L377,167L365,159L351,156L330,157L323,159Z M58,157L58,239L88,239L88,187L90,183L96,179L104,180L109,185L110,188L110,239L138,239L138,191L140,184L146,179L153,179L160,186L161,190L161,239L191,239L191,181L186,167L179,160L167,156L155,157L146,161L140,167L137,173L131,163L124,158L117,156L109,156L98,160L91,167L88,173L87,172L87,157Z"/></svg><p>More fun. Less distraction.</p><p id="installed-version"></p></div>
+        <h1 id="about-heading" tabindex="-1">เกี่ยวกับ Muan</h1>
+        <div class="panel about-actions">
+          <button id="update-info" type="button">ตรวจสอบอัปเดต <span aria-hidden="true">↻</span></button>
+          <a href="https://github.com/Gas-nontachai/muan" target="_blank" rel="noopener noreferrer">GitHub Repository <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/Gas-nontachai/muan/releases" target="_blank" rel="noopener noreferrer">GitHub Releases <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/Gas-nontachai/muan/issues" target="_blank" rel="noopener noreferrer">แจ้งปัญหา <span aria-hidden="true">↗</span></a>
+        </div>
+        <p id="update-status" class="status-message" role="status" aria-live="polite"></p>
+        <p class="muted about-note">Chrome 121+ · Manifest V3<br>AdGuard TsWebExtension · Local settings</p>
+      </section>
+    </div>
+    <nav class="bottom-nav" aria-label="เมนูหลัก">
+      <button class="tab" type="button" data-page="explore" aria-controls="explore" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Explore</span></button>
+      <button class="tab" type="button" data-page="protection" aria-controls="protection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z"/><path d="m8 12 3 3 5-6"/></svg><span>Protection</span></button>
+    </nav>
+  </main>
+</body>
 </html>

@@ -3,41 +3,68 @@ const websites = [
   {
     "name": "SerieDay",
     "url": "https://www.seriedays-z.com/",
-    "mark": "SD"
+    "mark": "SD",
+    "categories": [
+      "หนัง",
+      "ซีรี่ย์"
+    ]
   },
   {
     "name": "037HDD",
     "url": "https://www.037hddmovie.net/",
-    "mark": "037"
+    "mark": "037",
+    "categories": [
+      "หนัง",
+      "ซีรี่ย์"
+    ]
   },
   {
     "name": "GoSeries4K",
     "url": "https://www.goseries4k.com/",
-    "mark": "G4K"
+    "mark": "G4K",
+    "categories": [
+      "หนัง",
+      "ซีรี่ย์"
+    ]
   },
   {
     "name": "Movie2FreeHD",
     "url": "https://movie2freehd.com/",
-    "mark": "M2F"
+    "mark": "M2F",
+    "categories": [
+      "หนัง"
+    ]
   },
   {
     "name": "AnimeRuka",
     "url": "https://animeruka.com/",
-    "mark": "AR"
+    "mark": "AR",
+    "categories": [
+      "อนิเมะ"
+    ]
   },
   {
     "name": "YouTube",
     "url": "https://www.youtube.com/",
-    "mark": "YT"
+    "mark": "YT",
+    "categories": [
+      "วิดีโอ"
+    ]
   },
   {
     "name": "YouTube Music",
     "url": "https://music.youtube.com/",
-    "mark": "YTM"
+    "mark": "YTM",
+    "categories": [
+      "เพลง"
+    ]
   },
   {
     "name": "Spotify",
     "url": "https://open.spotify.com/",
-    "mark": "SP"
+    "mark": "SP",
+    "categories": [
+      "เพลง"
+    ]
   }
 ];

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bundled YTM mark, outlined from assets/fonts/Kanit-SemiBold.ttf. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="@color/ic_launcher_background" android:pathData="M24,0 A24,24 0,1 0,24,48 A24,24 0,1 0,24,0Z" />
+    <path android:fillColor="#171717" android:pathData="M10.491,30.000L10.491,25.734L6.333,18.408L9.357,18.408L11.949,23.214L14.541,18.408L17.565,18.408L13.407,25.734L13.407,30.000ZM21.345,30.000L21.345,20.640L17.943,20.640L17.943,18.408L27.645,18.408L27.645,20.640L24.243,20.640L24.243,30.000ZM28.941,30.000L28.941,18.408L31.803,18.408L34.953,24.834L38.085,18.408L40.929,18.408L40.929,30.000L38.031,30.000L38.031,23.340L35.745,28.020L34.143,28.020L31.839,23.340L31.839,30.000Z" />
+</vector>

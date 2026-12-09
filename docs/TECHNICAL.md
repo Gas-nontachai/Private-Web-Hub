@@ -15,6 +15,27 @@ same declarative ad-hiding rules as the bundled [Chrome extension](../extension/
 
 Search currently displays each website's own results page in a source tab. It does not extract and merge poster/title cards into a native result list.
 
+## Android mobile app shortcuts
+
+Long-press the launcher icon for up to three websites and a Favorites action.
+Website ranks use intentional opens from Explore, Favorites and launcher shortcuts
+over today and the preceding 29 local calendar days. Counts and the persistent
+random fallback are stored locally, separately from URL browsing history.
+Refreshes, redirects, Search, History and Watch Later do not add shortcut visits.
+Only enabled catalog entries qualify; per-site browsing-rule switches do not hide sites.
+
+Settings → **ล้างสถิติทางลัด** resets only these counts and the random fallback.
+Shortcuts refresh at app startup, foreground resume, visits and reset; there is
+no background scheduler. Android TV and Android below API 25 do not expose this feature.
+Launcher display order and visible count may vary. Icons use bundled outlined
+catalog marks; new sites use a generic icon until their drawable and mapping in
+`lib/src/core/app_shortcuts.dart` are added. Keep shortcut resources in
+`android/app/src/main/res/raw/keep.xml` for release resource shrinking.
+
+For local testing, the existing debug build is **Muan TV Preview** with application
+ID `com.nonthachai.muan.tvpreview`. It installs separately from the release app;
+TV mode is still determined by the device, not by this debug label.
+
 ## Project structure
 
 ```text
