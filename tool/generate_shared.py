@@ -47,7 +47,7 @@ def outputs(root=ROOT):
     for license_file in (root / 'assets/fonts').glob('OFL-*.txt'):
         result['extension/assets/fonts/' + license_file.name] = license_file.read_bytes()
     put('extension/popup/shared.css', css)
-    sites = [{key: site[key] for key in ('name', 'url', 'mark')} for site in catalog['sites']]
+    sites = [{key: site[key] for key in ('name', 'url', 'mark', 'categories')} for site in catalog['sites']]
     put('extension/popup/sites.js', HEADER + 'const websites = ' + json.dumps(sites, indent=2, ensure_ascii=False) + ';\n')
     manifest = json.loads((root / 'extension/manifest.json').read_text())
     scripts = []
