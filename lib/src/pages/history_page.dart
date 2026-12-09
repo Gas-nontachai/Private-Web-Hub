@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/catalog.dart';
 import '../core/settings.dart';
-import 'browser_page.dart';
+import 'site_navigation.dart';
 
 String _thaiDateTime(DateTime value) {
   const months = [
@@ -145,15 +145,12 @@ class _HistoryPageState extends State<HistoryPage> {
                       ),
                       onTap: site == null || uri == null
                           ? null
-                          : () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => BrowserPage(
-                                  site: site,
-                                  catalog: widget.catalog,
-                                  settings: widget.settings,
-                                  initialUrl: uri,
-                                ),
-                              ),
+                          : () => openSite(
+                              context,
+                              site: site,
+                              catalog: widget.catalog,
+                              settings: widget.settings,
+                              initialUrl: uri,
                             ),
                       trailing: IconButton(
                         tooltip: 'Remove',

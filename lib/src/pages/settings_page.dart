@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import '../core/catalog.dart';
+import '../core/app_shortcuts.dart';
 import '../widgets/adguard_controls.dart';
 import '../core/settings.dart';
 import '../core/updates.dart';
@@ -77,6 +78,40 @@ class _SettingsPageState extends State<SettingsPage> {
     messenger.showSnackBar(
       const SnackBar(content: Text('Browsing data cleared')),
     );
+  }
+
+  Future<void> _resetShortcutUsage() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('ล้างสถิติทางลัด?'),
+        content: const Text(
+          'ล้างยอดเข้าเว็บไซต์และสุ่มทางลัดใหม่ ประวัติ รายการบันทึก และข้อมูลเว็บไซต์จะยังคงอยู่',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('ยกเลิก'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('ล้างสถิติ'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    try {
+      await widget.settings.websiteUsage.reset(widget.catalog);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('ล้างสถิติทางลัดแล้ว')));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ล้างสถิติไม่สำเร็จ กรุณาลองอีกครั้ง')),
+      );
+    }
   }
 
   @override
@@ -187,6 +222,16 @@ class _SettingsPageState extends State<SettingsPage> {
           _sectionTitle(Icons.tune, 'App & data'),
           const SizedBox(height: 10),
           _group([
+            if (supportsAppShortcuts) ...[
+              ListTile(
+                key: const ValueKey('reset-shortcut-usage'),
+                leading: const Icon(Icons.restart_alt),
+                title: const Text('ล้างสถิติทางลัด'),
+                subtitle: const Text('ล้างยอดเข้าเว็บไซต์และสุ่มทางลัดใหม่'),
+                onTap: _resetShortcutUsage,
+              ),
+              const Divider(height: 1, indent: 72),
+            ],
             ListTile(
               leading: const Icon(
                 Icons.delete_outline,

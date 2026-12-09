@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bundled YT mark, outlined from assets/fonts/Kanit-SemiBold.ttf. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="@color/ic_launcher_background" android:pathData="M24,0 A24,24 0,1 0,24,48 A24,24 0,1 0,24,0Z" />
+    <path android:fillColor="#171717" android:pathData="M17.403,30.000L17.403,25.734L13.245,18.408L16.269,18.408L18.861,23.214L21.453,18.408L24.477,18.408L20.319,25.734L20.319,30.000ZM28.257,30.000L28.257,20.640L24.855,20.640L24.855,18.408L34.557,18.408L34.557,20.640L31.155,20.640L31.155,30.000Z" />
+</vector>

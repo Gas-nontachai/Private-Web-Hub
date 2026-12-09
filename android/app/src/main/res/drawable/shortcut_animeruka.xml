@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bundled AR mark, outlined from assets/fonts/Kanit-SemiBold.ttf. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="@color/ic_launcher_background" android:pathData="M24,0 A24,24 0,1 0,24,48 A24,24 0,1 0,24,0Z" />
+    <path android:fillColor="#171717" android:pathData="M12.372,30.000L16.800,18.408L19.932,18.408L24.360,30.000L21.336,30.000L20.292,27.372L16.422,27.372L15.396,30.000ZM16.818,25.230L19.896,25.230L18.348,21.198ZM25.836,30.000L25.836,18.408L31.632,18.408Q33.684,18.408 34.656,19.488Q35.628,20.568 35.628,22.386Q35.628,23.556 35.034,24.438Q34.440,25.320 33.414,25.752Q33.666,25.950 33.819,26.193Q33.972,26.436 34.152,26.868L35.520,30.000L32.496,30.000L31.200,27.048Q31.038,26.670 30.786,26.499Q30.534,26.328 30.066,26.328L28.734,26.328L28.734,30.000ZM28.734,24.096L30.876,24.096Q31.722,24.096 32.199,23.673Q32.676,23.250 32.676,22.386Q32.676,20.640 31.002,20.640L28.734,20.640Z" />
+</vector>

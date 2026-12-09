@@ -7,7 +7,7 @@ import '../widgets/adguard_status.dart';
 import '../core/updates.dart';
 import '../core/tv_remote.dart';
 import '../theme/theme.dart';
-import 'browser_page.dart';
+import 'site_navigation.dart';
 import 'history_page.dart';
 import 'library_page.dart';
 import 'search_page.dart';
@@ -217,14 +217,12 @@ class _HomePageState extends State<HomePage> {
           },
           key: ValueKey('site-${site.id}'),
           borderRadius: BorderRadius.circular(14),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => BrowserPage(
-                site: site,
-                catalog: widget.catalog,
-                settings: widget.settings,
-              ),
-            ),
+          onTap: () => openSite(
+            context,
+            site: site,
+            catalog: widget.catalog,
+            settings: widget.settings,
+            countVisit: true,
           ),
           child: Column(
             children: [

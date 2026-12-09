@@ -5,7 +5,7 @@ import '../core/browsing_data.dart';
 import '../core/settings.dart';
 import '../core/tv_remote.dart';
 import '../theme/theme.dart';
-import 'browser_page.dart';
+import 'site_navigation.dart';
 
 class LibraryPage extends StatefulWidget {
   const LibraryPage({
@@ -21,60 +21,69 @@ class LibraryPage extends StatefulWidget {
   final String query;
 
   @override
-  State<LibraryPage> createState() => _LibraryPageState();
+  State<LibraryPage> createState() => LibraryPageState();
 }
 
-class _LibraryPageState extends State<LibraryPage> {
+class LibraryPageState extends State<LibraryPage>
+    with SingleTickerProviderStateMixin {
   final _query = TextEditingController();
+  late final _tabs = TabController(length: 2, vsync: this);
+
+  void showFavorites() {
+    _tabs.index = 0;
+    setState(_query.clear);
+  }
+
   @override
   void dispose() {
+    _tabs.dispose();
     _query.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => DefaultTabController(
-    length: 2,
-    child: Scaffold(
-      appBar: widget.embedded
-          ? null
-          : AppBar(
-              title: const Text('Library'),
-              bottom: const TabBar(
-                tabs: [
-                  Tab(text: 'รายการโปรด'),
-                  Tab(text: 'ดูภายหลัง'),
-                ],
-              ),
-            ),
-      body: Column(
-        children: [
-          if (widget.embedded)
-            const TabBar(
-              tabs: [
+  Widget build(BuildContext context) => Scaffold(
+    appBar: widget.embedded
+        ? null
+        : AppBar(
+            title: const Text('Library'),
+            bottom: TabBar(
+              controller: _tabs,
+              tabs: const [
                 Tab(text: 'รายการโปรด'),
                 Tab(text: 'ดูภายหลัง'),
               ],
             ),
-          if (!widget.embedded)
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: TextField(
-                controller: _query,
-                onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search),
-                  hintText: 'ค้นหาในรายการบันทึก',
-                ),
+          ),
+    body: Column(
+      children: [
+        if (widget.embedded)
+          TabBar(
+            controller: _tabs,
+            tabs: const [
+              Tab(text: 'รายการโปรด'),
+              Tab(text: 'ดูภายหลัง'),
+            ],
+          ),
+        if (!widget.embedded)
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: TextField(
+              controller: _query,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                hintText: 'ค้นหาในรายการบันทึก',
               ),
             ),
-          Expanded(
-            child: TabBarView(
-              children: [_collection('favorite'), _collection('watchLater')],
-            ),
           ),
-        ],
-      ),
+        Expanded(
+          child: TabBarView(
+            controller: _tabs,
+            children: [_collection('favorite'), _collection('watchLater')],
+          ),
+        ),
+      ],
     ),
   );
 
@@ -149,15 +158,13 @@ class _LibraryPageState extends State<LibraryPage> {
                     sourceMark: site?.mark ?? 'WEB',
                     onTap: site == null || uri == null
                         ? null
-                        : () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => BrowserPage(
-                                site: site,
-                                catalog: widget.catalog,
-                                settings: widget.settings,
-                                initialUrl: uri,
-                              ),
-                            ),
+                        : () => openSite(
+                            context,
+                            site: site,
+                            catalog: widget.catalog,
+                            settings: widget.settings,
+                            initialUrl: uri,
+                            countVisit: key == 'favorite',
                           ),
                     onRemove: () async {
                       await widget.settings.browsing.removeSavedPage(entry);

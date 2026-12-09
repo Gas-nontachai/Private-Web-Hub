@@ -8,9 +8,10 @@ import 'package:flutter/services.dart';
 import 'src/core/catalog.dart';
 import 'src/core/ad_blocking.dart';
 import 'src/core/settings.dart';
+import 'src/core/app_shortcuts.dart';
 import 'src/core/tv_remote.dart';
-import 'src/pages/browser_page.dart';
 import 'src/pages/home_page.dart';
+import 'src/pages/site_navigation.dart';
 import 'src/theme/theme.dart';
 
 Future<void> main() async {
@@ -38,13 +39,28 @@ class MainApp extends StatefulWidget {
 
 class _MainAppState extends State<MainApp> {
   final link = TvRemoteLink.instance;
+  late final ShortcutNavigator _shortcutNavigator;
+  late final AppShortcuts _shortcuts;
 
   @override
   void initState() {
     super.initState();
+    _shortcutNavigator = ShortcutNavigator(
+      catalog: widget.catalog,
+      settings: widget.settings,
+    );
+    _shortcuts = AppShortcuts(
+      catalog: widget.catalog,
+      usage: widget.settings.websiteUsage,
+      enabled: supportsAppShortcuts,
+      onAction: (action) => unawaited(_shortcutNavigator.handle(action)),
+    );
+    unawaited(_shortcuts.initialize());
     link.onCommand = _command;
     link.onPairRequest = _approve;
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _shortcutNavigator.ready();
       if (mounted && widget.settings.blockAdsEnabled) {
         unawaited(AdGuardEngine.instance.ensureReady());
       }
@@ -53,6 +69,8 @@ class _MainAppState extends State<MainApp> {
 
   @override
   void dispose() {
+    _shortcuts.dispose();
+    _shortcutNavigator.dispose();
     link.onCommand = null;
     link.onPairRequest = null;
     super.dispose();
@@ -115,13 +133,11 @@ class _MainAppState extends State<MainApp> {
         nav.popUntil((route) => route.isFirst);
         link.loadState = 'loading';
         nav.push(
-          MaterialPageRoute(
-            builder: (_) => BrowserPage(
-              site: site,
-              catalog: widget.catalog,
-              settings: widget.settings,
-              initialUrl: uri,
-            ),
+          siteRoute(
+            site: site,
+            catalog: widget.catalog,
+            settings: widget.settings,
+            initialUrl: uri,
           ),
         );
       case 'home':
@@ -146,7 +162,7 @@ class _MainAppState extends State<MainApp> {
     return MaterialApp(
       title: 'Muan',
       navigatorKey: link.navigatorKey,
-      navigatorObservers: [remoteRoutes],
+      navigatorObservers: [remoteRoutes, _shortcutNavigator],
       shortcuts: {
         ...WidgetsApp.defaultShortcuts,
         const SingleActivator(LogicalKeyboardKey.select):
