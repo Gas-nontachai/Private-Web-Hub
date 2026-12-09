@@ -18,10 +18,10 @@ class VerifyReleaseApkTest(unittest.TestCase):
         self.signing = self.root / 'signing.txt'
         self.signing.write_text('Signer #1 certificate SHA-256 digest: ' + hashlib.sha256(self.cert.read_bytes()).hexdigest())
         self.badging = self.root / 'badging.txt'
-        self.metadata = """package: name='com.nonthachai.privatewebhub' versionCode='1001003' versionName='1.1.3'
-application-label:'Movie.exe'
-application: label='Movie.exe' icon='icon.png' banner='banner.xml'
-leanback-launchable-activity: 'com.nonthachai.privatewebhub.MainActivity'
+        self.metadata = """package: name='com.nonthachai.muan' versionCode='1001003' versionName='1.1.3'
+application-label:'Muan'
+application: label='Muan' icon='icon.png' banner='banner.xml'
+leanback-launchable-activity: 'com.nonthachai.muan.MainActivity'
 uses-feature-not-required: name='android.hardware.touchscreen'
 """
         self.badging.write_text(self.metadata)
@@ -55,7 +55,7 @@ uses-feature-not-required: name='android.hardware.touchscreen'
     def test_rejects_wrong_signature_and_debug_package(self):
         self.apk_with(['armeabi-v7a', 'arm64-v8a', 'x86_64'])
         self.check_target('universal')
-        self.badging.write_text(self.metadata.replace("privatewebhub'", "privatewebhub.tvpreview'"))
+        self.badging.write_text(self.metadata.replace("muan'", "muan.tvpreview'"))
         with self.assertRaisesRegex(ValueError, 'applicationId'):
             self.check_target('tv')
         self.cert.write_bytes(b'another certificate')

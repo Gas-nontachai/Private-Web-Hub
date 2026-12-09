@@ -9,6 +9,7 @@ class Palette {
   static const appSurfaceActive = Color(0xFF414141);
   static const appText = Color(0xFFF2F2F2);
   static const appTextMuted = Color(0xFFC6C6C6);
+  static const iconBackground = Color(0xFFFFD600);
 }
 
 class Design {

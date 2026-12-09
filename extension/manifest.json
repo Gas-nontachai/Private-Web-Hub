@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Movie.exe",
+  "name": "Muan",
   "version": "1.0.0",
   "description": "Hide advertisements on supported websites",
   "host_permissions": [

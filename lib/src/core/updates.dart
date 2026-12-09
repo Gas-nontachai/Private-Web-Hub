@@ -30,7 +30,7 @@ AppUpdate? parseUpdate(
   }
   final asset = (release['assets'] as List)
       .whereType<Map<String, dynamic>>()
-      .where((a) => a['name'] == 'Movie.exe-${isTv ? 'TV-' : ''}$tag.apk')
+      .where((a) => a['name'] == 'Muan-${isTv ? 'TV-' : ''}$tag.apk')
       .firstOrNull;
   final url = Uri.tryParse(asset?['browser_download_url'] as String? ?? '');
   if (url == null || url.scheme != 'https' || url.host.isEmpty) {
@@ -55,7 +55,7 @@ Future<AppUpdate?> fetchUpdate(
     return await (() async {
       final request = await http.getUrl(
         Uri.parse(
-          'https://api.github.com/repos/Gas-nontachai/Private-Web-Hub/releases/latest',
+          'https://api.github.com/repos/Gas-nontachai/muan/releases/latest',
         ),
       );
       request.headers.set('Accept', 'application/vnd.github+json');
@@ -138,7 +138,7 @@ Future<void> downloadUpdate(
   if (url.scheme != 'https' ||
       url.host != 'github.com' ||
       !url.path.startsWith(
-        '/Gas-nontachai/Private-Web-Hub/releases/download/',
+        '/Gas-nontachai/muan/releases/download/',
       ) ||
       !url.path.endsWith('.apk')) {
     throw const FormatException('Invalid update download URL');

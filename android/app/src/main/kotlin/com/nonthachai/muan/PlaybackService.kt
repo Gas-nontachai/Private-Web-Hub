@@ -1,4 +1,4 @@
-package com.nonthachai.privatewebhub
+package com.nonthachai.muan
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -88,7 +88,7 @@ class PlaybackService : Service() {
         instance = this
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(CHANNEL, "การเล่นเบื้องหลัง", NotificationManager.IMPORTANCE_LOW))
-        session = MediaSession(this, "Movie.exe").apply {
+        session = MediaSession(this, "Muan").apply {
             setCallback(object : MediaSession.Callback() {
                 override fun onPlay() { PlaybackService.controller?.get()?.command("play") }
                 override fun onPause() { PlaybackService.controller?.get()?.command("pause") }
@@ -122,7 +122,7 @@ class PlaybackService : Service() {
             .setState(if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
                 (value.optDouble("position", 0.0).coerceAtLeast(0.0) * 1000).toLong(), if (playing) 1f else 0f).build())
         val metadata = MediaMetadata.Builder()
-            .putString(MediaMetadata.METADATA_KEY_TITLE, value.optString("title", "Movie.exe").take(200))
+            .putString(MediaMetadata.METADATA_KEY_TITLE, value.optString("title", "Muan").take(200))
             .putString(MediaMetadata.METADATA_KEY_ARTIST, value.optString("artist").take(200))
             .putLong(MediaMetadata.METADATA_KEY_DURATION, (value.optDouble("duration", 0.0).coerceAtLeast(0.0) * 1000).toLong())
         artwork?.let { metadata.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, it) }
@@ -132,7 +132,7 @@ class PlaybackService : Service() {
             icon, title, if (enabled) pending(this, command) else null).build()
         val notification = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_media_play)
-            .setContentTitle(value.optString("title", "Movie.exe").take(200))
+            .setContentTitle(value.optString("title", "Muan").take(200))
             .setContentText(value.optString("artist").take(200))
             .setLargeIcon(artwork)
             .setContentIntent(open).setOnlyAlertOnce(true).setOngoing(playing)

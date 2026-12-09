@@ -394,7 +394,7 @@ class _TvRemotePageState extends State<TvRemotePage> {
               child: const Text('ตัดการเชื่อมต่อ'),
             ),
           ] else ...[
-            const Text('เปิดแอป Movie.exe บน TV และใช้ Wi-Fi เดียวกัน'),
+            const Text('เปิดแอป Muan บน TV และใช้ Wi-Fi เดียวกัน'),
             for (final device in link.devices)
               ListTile(
                 leading: const Icon(Icons.tv),

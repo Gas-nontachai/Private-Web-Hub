@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:movieapps/main.dart';
-import 'package:movieapps/src/core/catalog.dart';
-import 'package:movieapps/src/core/settings.dart';
+import 'package:muan/main.dart';
+import 'package:muan/src/core/catalog.dart';
+import 'package:muan/src/core/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -19,7 +19,7 @@ void main() {
     await tester.pumpWidget(MainApp(catalog: catalog, settings: settings));
     expect(
       tester.widget<MaterialApp>(find.byType(MaterialApp)).title,
-      'Movie.exe',
+      'Muan',
     );
     for (final name in ['SerieDay', '037HDD', 'GoSeries4K', 'AnimeRuka']) {
       expect(find.text(name), findsOneWidget);

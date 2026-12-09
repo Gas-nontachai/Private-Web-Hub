@@ -1,4 +1,4 @@
-package com.nonthachai.privatewebhub
+package com.nonthachai.muan
 
 import android.app.Activity
 import android.content.Context
@@ -346,7 +346,7 @@ class TvRemote(private val activity: Activity, private val channel: MethodChanne
                 initialize(KeyGenParameterSpec.Builder(TLS_ALIAS, KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY)
                     .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
                     .setDigests(KeyProperties.DIGEST_NONE, KeyProperties.DIGEST_SHA256)
-                    .setCertificateSubject(X500Principal("CN=Movie.exe TV"))
+                    .setCertificateSubject(X500Principal("CN=Muan TV"))
                     .setCertificateNotBefore(Date(0)).setCertificateNotAfter(Date(4_102_444_800_000L)).build())
             }.generateKeyPair()
         }
@@ -382,7 +382,7 @@ class TvRemote(private val activity: Activity, private val channel: MethodChanne
             override fun onUnregistrationFailed(info: NsdServiceInfo, error: Int) {}
         }
         registration = listener
-        nsd.registerService(NsdServiceInfo().apply { serviceName = "Movie.exe ${Build.MODEL}"; serviceType = SERVICE; port = PORT }, NsdManager.PROTOCOL_DNS_SD, listener)
+        nsd.registerService(NsdServiceInfo().apply { serviceName = "Muan ${Build.MODEL}"; serviceType = SERVICE; port = PORT }, NsdManager.PROTOCOL_DNS_SD, listener)
     }
     private fun discover() {
         stopDiscovery(); devices.clear(); event("devices", emptyList<Any>())

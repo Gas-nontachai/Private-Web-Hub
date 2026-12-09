@@ -22,7 +22,7 @@ def processes(text, package):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--serial', help='ADB serial; required when multiple devices are attached')
-    parser.add_argument('--package', default='com.nonthachai.privatewebhub.tvpreview')
+    parser.add_argument('--package', default='com.nonthachai.muan.tvpreview')
     parser.add_argument('--seconds', type=int, default=60)
     args = parser.parse_args()
     if not 5 <= args.seconds <= 1800:

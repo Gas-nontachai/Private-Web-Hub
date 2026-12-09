@@ -1,5 +1,5 @@
-name: movieapps
-description: "Movie.exe: allowlisted sites in WebView with portable page rules."
+name: muan
+description: "Muan: allowlisted sites in WebView with portable page rules."
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -43,5 +43,5 @@ flutter_launcher_icons:
   android: true
   ios: false
   image_path: assets/icon/app_icon.png
-  adaptive_icon_background: "#153D9B" # Generated from assets/design/design_tokens.json.
+  adaptive_icon_background: "#FFD600" # Generated from assets/design/design_tokens.json.
   adaptive_icon_foreground: assets/icon/app_icon_foreground.png

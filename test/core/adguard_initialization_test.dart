@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import 'package:movieapps/src/core/ad_blocking.dart';
+import 'package:muan/src/core/ad_blocking.dart';
 
 class _Platform extends InAppWebViewPlatform {
   final views = <_Headless>[];

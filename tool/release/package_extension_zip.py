@@ -1,4 +1,4 @@
-"""Package the bundled Movie.exe extension for Chrome's Load unpacked flow."""
+"""Package the bundled Muan extension for Chrome's Load unpacked flow."""
 import argparse
 import json
 import posixpath
@@ -17,7 +17,7 @@ def package(source: Path, tag: str, output: Path):
     manifest_file = source / "manifest.json"
     manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
     chrome_version(manifest["version"])
-    manifest["name"] = "Movie.exe"
+    manifest["name"] = "Muan"
     manifest["version"] = version
     entries = []
     for path in sorted(source.rglob("*")):
@@ -60,7 +60,7 @@ def package(source: Path, tag: str, output: Path):
         validate_manifest(packed_manifest, version, set(archive.namelist()))
         if any(name.startswith("extension/") for name in archive.namelist()):
             raise ValueError("ZIP must have manifest.json at the root")
-    print(f"Validated Movie.exe extension ZIP: {output}")
+    print(f"Validated Muan extension ZIP: {output}")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

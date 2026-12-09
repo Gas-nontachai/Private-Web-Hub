@@ -144,7 +144,7 @@ class _MainAppState extends State<MainApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Movie.exe',
+      title: 'Muan',
       navigatorKey: link.navigatorKey,
       navigatorObservers: [remoteRoutes],
       shortcuts: {

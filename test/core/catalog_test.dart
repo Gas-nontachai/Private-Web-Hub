@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:movieapps/src/core/catalog.dart';
+import 'package:muan/src/core/catalog.dart';
 
 void main() {
   final source = File('assets/catalog/websites.json').readAsStringSync();

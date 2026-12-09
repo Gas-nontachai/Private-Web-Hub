@@ -1,8 +1,8 @@
 const siteList = document.querySelector("#site-list");
 const updateButton = document.querySelector("#update-info");
 const updateBadge = document.querySelector("#update-badge");
-const RELEASES_API = "https://api.github.com/repos/Gas-nontachai/Private-Web-Hub/releases/latest";
-const RELEASES_PAGE = "https://github.com/Gas-nontachai/Private-Web-Hub/releases/latest";
+const RELEASES_API = "https://api.github.com/repos/Gas-nontachai/muan/releases/latest";
+const RELEASES_PAGE = "https://github.com/Gas-nontachai/muan/releases/latest";
 
 function compareVersions(a, b) {
   const left = a.split(".").map(Number);

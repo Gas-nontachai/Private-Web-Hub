@@ -1,4 +1,4 @@
-package com.nonthachai.privatewebhub
+package com.nonthachai.muan
 
 import android.app.PendingIntent
 import android.app.PictureInPictureParams
@@ -159,5 +159,5 @@ class MediaPlayback(private val activity: MainActivity, private val channel: Met
         if (!(activity.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager).isInteractive && playing) audioOnly = true
         if (!activity.isInPictureInPictureMode && !audioOnly) command("stop")
     }
-    companion object { const val ACTION_AUDIO = "com.nonthachai.privatewebhub.MEDIA_AUDIO" }
+    companion object { const val ACTION_AUDIO = "com.nonthachai.muan.MEDIA_AUDIO" }
 }

@@ -45,6 +45,7 @@ class SharedTests(unittest.TestCase):
         token_path = self.root / 'assets/design/design_tokens.json'
         tokens = json.loads(token_path.read_text())
         tokens['colors']['panel'] = '#123456'
+        tokens['colors']['iconBackground'] = '#ABCDEF'
         token_path.write_text(json.dumps(tokens))
         font = self.root / 'assets/fonts/Kanit-Regular.ttf'
         font.write_bytes(b'new font fixture')
@@ -52,8 +53,10 @@ class SharedTests(unittest.TestCase):
         self.assertIn(b'New name', data['extension/popup/sites.js'])
         self.assertIn(b'new.example', data['extension/manifest.json'])
         self.assertIn(b'.new-ad', data['extension/rules/serieday.css'])
-        for name in ('extension/popup/shared.css', 'pubspec.yaml', 'android/app/src/main/res/values/colors.xml'):
-            self.assertIn(b'#123456', data[name])
+        self.assertIn(b'#123456', data['extension/popup/shared.css'])
+        for name in ('pubspec.yaml', 'android/app/src/main/res/values/colors.xml'):
+            self.assertIn(b'#ABCDEF', data[name])
+            self.assertNotIn(b'#123456', data[name])
         self.assertIn(b'0xFF123456', data['lib/src/theme/design_tokens.dart'])
         self.assertEqual(data['extension/assets/fonts/Kanit-Regular.ttf'], b'new font fixture')
         self.assertEqual(data['extension/assets/fonts/OFL-Kanit.txt'], (self.root / 'assets/fonts/OFL-Kanit.txt').read_bytes())

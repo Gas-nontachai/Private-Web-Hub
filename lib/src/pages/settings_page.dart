@@ -88,7 +88,7 @@ class _SettingsPageState extends State<SettingsPage> {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
         children: [
           Text(
-            'Make Movie.exe yours',
+            'Make Muan yours',
             style: Theme.of(context).textTheme.headlineSmall
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
@@ -226,7 +226,7 @@ class _SettingsPageState extends State<SettingsPage> {
           const SizedBox(height: 18),
           Center(
             child: Text(
-              _appVersion == null ? 'Movie.exe' : 'Movie.exe · $_appVersion',
+              _appVersion == null ? 'Muan' : 'Muan · $_appVersion',
               style: const TextStyle(color: Palette.appTextMuted, fontSize: 12),
             ),
           ),

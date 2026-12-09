@@ -27,7 +27,7 @@ def android_build_number(tag):
 def validate_manifest(manifest, version, names):
     if manifest.get("manifest_version") != 3:
         raise ValueError("Expected a Manifest V3 extension")
-    if manifest.get("name") != "Movie.exe" or manifest.get("version") != version:
+    if manifest.get("name") != "Muan" or manifest.get("version") != version:
         raise ValueError("Extension name/version does not match the release")
     resources = list(manifest.get("icons", {}).values())
     action = manifest.get("action", {})

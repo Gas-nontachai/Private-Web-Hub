@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:movieapps/src/core/catalog.dart';
-import 'package:movieapps/src/core/settings.dart';
+import 'package:muan/src/core/catalog.dart';
+import 'package:muan/src/core/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

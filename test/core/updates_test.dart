@@ -4,13 +4,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:movieapps/src/core/updates.dart';
+import 'package:muan/src/core/updates.dart';
 
 Map<String, dynamic> release(String version) => {
   'tag_name': 'v$version',
   'assets': [
     {
-      'name': 'Movie.exe-v$version.apk',
+      'name': 'Muan-v$version.apk',
       'browser_download_url': 'https://example.com/app.apk',
     },
   ],
@@ -70,13 +70,13 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final apkUrl = Uri.parse(
-    'https://github.com/Gas-nontachai/Private-Web-Hub/releases/download/v1.0.1/Movie.exe-v1.0.1.apk',
+    'https://github.com/Gas-nontachai/muan/releases/download/v1.0.1/Muan-v1.0.1.apk',
   );
 
   test('selects the TV APK only for TV devices', () {
     final data = release('1.0.1');
     (data['assets'] as List).add({
-      'name': 'Movie.exe-TV-v1.0.1.apk',
+      'name': 'Muan-TV-v1.0.1.apk',
       'browser_download_url': 'https://example.com/tv.apk',
     });
     expect(parseUpdate(data, '1.0.0', isTv: true)?.url.path, '/tv.apk');
@@ -181,7 +181,7 @@ void main() {
         'tag_name': 'v1.0.0',
         'assets': [
           {
-            'name': 'Movie.exe-v1.0.0.apk',
+            'name': 'Muan-v1.0.0.apk',
             'browser_download_url': 'file:///tmp/app.apk',
           },
         ],
