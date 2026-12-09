@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:movieapps/src/core/catalog.dart';
-import 'package:movieapps/src/core/tv_remote.dart';
+import 'package:muan/src/core/catalog.dart';
+import 'package:muan/src/core/tv_remote.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

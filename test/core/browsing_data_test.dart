@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:movieapps/src/core/catalog.dart';
-import 'package:movieapps/src/core/settings.dart';
+import 'package:muan/src/core/catalog.dart';
+import 'package:muan/src/core/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -15,7 +15,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final settings = await SiteSettings.load();
       final site = Catalog.parse(
-        '''{"schemaVersion":1,"version":"1","sites":[{"id":"demo","name":"Demo","mark":"D","url":"https://example.com","hosts":["example.com"],"rules":[]}]}''',
+        '''{"schemaVersion":1,"version":"1","sites":[{"id":"demo","name":"Demo","mark":"D","categories":[],"url":"https://example.com","hosts":["example.com"],"rules":[]}]}''',
       ).sites.single;
       await settings.browsing.recordVisit(
         site,
@@ -53,7 +53,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final settings = await SiteSettings.load();
     final site = Catalog.parse(
-      '''{"schemaVersion":1,"version":"1","sites":[{"id":"demo","name":"Demo","mark":"D","url":"https://example.com","hosts":["example.com"],"rules":[]}]}''',
+      '''{"schemaVersion":1,"version":"1","sites":[{"id":"demo","name":"Demo","mark":"D","categories":[],"url":"https://example.com","hosts":["example.com"],"rules":[]}]}''',
     ).sites.single;
     await settings.browsing.toggleSavedPage(
       site,

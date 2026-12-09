@@ -40,7 +40,7 @@ def validate(apk_file, cert_file, signing_file, badging_file, version, build_num
     package = re.search(r"name='([^']+)'", package_line)
     version_name = re.search(r"versionName='([^']+)'", package_line)
     version_code = re.search(r"versionCode=\x27([^\x27]+)\x27", package_line)
-    expected_package = "com.nonthachai.privatewebhub"
+    expected_package = "com.nonthachai.muan"
     if not package or package.group(1) != expected_package:
         raise ValueError(f"Wrong Android applicationId: {package.group(1) if package else package_line}")
     if not version_name or version_name.group(1) != version:
@@ -56,9 +56,9 @@ def validate(apk_file, cert_file, signing_file, badging_file, version, build_num
     print(f"OK: package {expected_package}, versionName {version}, versionCode {build_number}")
 
     labels = re.findall(r"^application-label(?:-[^:]*)?:'([^']*)'\s*$", badging, flags=re.MULTILINE)
-    if "Movie.exe" not in labels:
-        raise ValueError(f"Expected app label 'Movie.exe'; found {labels or '[none]'}")
-    print("OK: Android display name Movie.exe")
+    if "Muan" not in labels:
+        raise ValueError(f"Expected app label 'Muan'; found {labels or '[none]'}")
+    print("OK: Android display name Muan")
 
     with zipfile.ZipFile(apk_file) as apk:
         names = set(apk.namelist())

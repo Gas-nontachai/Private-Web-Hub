@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Movie.exe",
+  "name": "Muan",
   "version": "1.0.0",
   "description": "Hide advertisements on supported websites",
   "host_permissions": [
@@ -107,6 +107,19 @@
       ],
       "css": [
         "rules/youtube-music.css"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://open.spotify.com/*",
+        "http://open.spotify.com/*",
+        "https://accounts.spotify.com/*",
+        "http://accounts.spotify.com/*"
+      ],
+      "css": [
+        "rules/spotify.css"
       ],
       "run_at": "document_start",
       "all_frames": true

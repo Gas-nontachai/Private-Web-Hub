@@ -132,19 +132,19 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          mv dist/universal.apk "dist/Movie.exe-$RELEASE_TAG.apk"
-          mv dist/tv.apk "dist/Movie.exe-TV-$RELEASE_TAG.apk"
-          python3 -m tool.release.package_extension_zip extension "$RELEASE_TAG" "dist/Movie.exe-$RELEASE_TAG.zip"
+          mv dist/universal.apk "dist/Muan-$RELEASE_TAG.apk"
+          mv dist/tv.apk "dist/Muan-TV-$RELEASE_TAG.apk"
+          python3 -m tool.release.package_extension_zip extension "$RELEASE_TAG" "dist/Muan-$RELEASE_TAG.zip"
           python3 - <<'PY'
           import os
           from pathlib import Path
           import zipfile
           tag = os.environ["RELEASE_TAG"]
           files = list(Path("dist").iterdir())
-          expected = {f"Movie.exe-{tag}.apk", f"Movie.exe-TV-{tag}.apk", f"Movie.exe-{tag}.zip"}
+          expected = {f"Muan-{tag}.apk", f"Muan-TV-{tag}.apk", f"Muan-{tag}.zip"}
           assert {item.name for item in files} == expected
           assert all(item.is_file() and item.stat().st_size for item in files)
-          with zipfile.ZipFile(f"dist/Movie.exe-{tag}.zip") as archive:
+          with zipfile.ZipFile(f"dist/Muan-{tag}.zip") as archive:
               assert archive.testzip() is None
               assert "manifest.json" in archive.namelist()
           PY
@@ -162,5 +162,5 @@ jobs:
           python3 -m tool.release.generate_release_notes "$RELEASE_TAG" \
             --output "$RUNNER_TEMP/release-notes.md"
           gh release create "$RELEASE_TAG" dist/*.apk dist/*.zip \
-            --verify-tag --title "Movie.exe $RELEASE_TAG" \
+            --verify-tag --title "Muan $RELEASE_TAG" \
             --notes-file "$RUNNER_TEMP/release-notes.md"

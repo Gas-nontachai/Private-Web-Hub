@@ -1,4 +1,4 @@
-"""Generate user-focused GitHub Release notes for Movie.exe."""
+"""Generate user-focused GitHub Release notes for Muan."""
 from __future__ import annotations
 
 import argparse
@@ -11,7 +11,7 @@ from tool.release.release_extension import release_version
 
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATE = ROOT / ".github" / "release-template.md"
-REPOSITORY = "Gas-nontachai/Private-Web-Hub"
+REPOSITORY = "Gas-nontachai/muan"
 
 
 def previous_tag(tag: str) -> str | None:
@@ -43,8 +43,8 @@ def render_notes(tag: str, prior_tag: str | None = None) -> str:
     ):
         raise ValueError("Previous release tag must have a lower version")
 
-    apk_filename = f"Movie.exe-{tag}.apk"
-    zip_filename = f"Movie.exe-{tag}.zip"
+    apk_filename = f"Muan-{tag}.apk"
+    zip_filename = f"Muan-{tag}.zip"
     release_url = f"https://github.com/{REPOSITORY}/releases/download/{tag}"
     if prior_tag:
         changelog_url = (
@@ -66,8 +66,8 @@ def render_notes(tag: str, prior_tag: str | None = None) -> str:
         "APK_FILENAME": apk_filename,
         "ZIP_FILENAME": zip_filename,
         "APK_URL": f"{release_url}/{apk_filename}",
-        "TV_APK_FILENAME": f"Movie.exe-TV-{tag}.apk",
-        "TV_APK_URL": f"{release_url}/Movie.exe-TV-{tag}.apk",
+        "TV_APK_FILENAME": f"Muan-TV-{tag}.apk",
+        "TV_APK_URL": f"{release_url}/Muan-TV-{tag}.apk",
         "ZIP_URL": f"{release_url}/{zip_filename}",
         "CHANGES": changes,
         "CHANGELOG_URL": changelog_url,

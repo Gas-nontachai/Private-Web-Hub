@@ -36,7 +36,7 @@ tasks.configureEach {
 }
 
 android {
-    namespace = "com.nonthachai.privatewebhub"
+    namespace = "com.nonthachai.muan"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -46,12 +46,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.nonthachai.privatewebhub"
+        applicationId = "com.nonthachai.muan"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        resValue("string", "app_name", "Movie.exe")
+        resValue("string", "app_name", "Muan")
     }
 
     signingConfigs {
@@ -66,11 +66,11 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".tvpreview"
-            resValue("string", "app_name", "Movie.exe TV Preview")
+            resValue("string", "app_name", "Muan TV Preview")
         }
         getByName("profile") {
             applicationIdSuffix = ".tvpreview"
-            resValue("string", "app_name", "Movie.exe TV Preview")
+            resValue("string", "app_name", "Muan TV Preview")
         }
         release {
             signingConfig = signingConfigs.getByName("release")

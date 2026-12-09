@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:movieapps/src/core/catalog.dart';
+import 'package:muan/src/core/catalog.dart';
 
 void main() {
   final source = File('assets/catalog/websites.json').readAsStringSync();
@@ -17,18 +17,116 @@ void main() {
       'AnimeRuka',
       'YouTube',
       'YouTube Music',
+      'Spotify',
     ]);
     expect(c.sites.map((s) => s.id).toSet().length, c.sites.length);
     expect(c.sites.every((s) => s.url.scheme == 'https'), isTrue);
-    expect(c.sites.map((s) => s.category), [
-      'หนัง/ซีรี่ย์',
-      'หนัง/ซีรี่ย์',
-      'หนัง/ซีรี่ย์',
-      'หนัง',
-      'อนิเมะ',
-      'วิดีโอ',
-      'เพลง',
+    expect(c.sites.map((s) => s.categories), [
+      ['หนัง', 'ซีรี่ย์'],
+      ['หนัง', 'ซีรี่ย์'],
+      ['หนัง', 'ซีรี่ย์'],
+      ['หนัง'],
+      ['อนิเมะ'],
+      ['วิดีโอ'],
+      ['เพลง'],
+      ['เพลง'],
     ]);
+  });
+
+  test('Spotify search encodes a single path segment and allows login only over HTTPS', () {
+    final catalog = Catalog.parse(source);
+    final spotify = catalog.sites.singleWhere((site) => site.id == 'spotify');
+    final uri = buildSearchUri(spotify, 'รัก / & +?#');
+    expect(uri.pathSegments, ['search', 'รัก / & +?#']);
+    expect(uri.query, isEmpty);
+    expect(uri.fragment, isEmpty);
+    expect(uri.host, 'open.spotify.com');
+    expect(
+      decideNavigation(
+        Uri.parse('https://accounts.spotify.com/login'),
+        catalog,
+      ),
+      NavDecision.allowInApp,
+    );
+    expect(
+      decideNavigation(
+        Uri.parse('https://accounts.spotify.com.evil.example/'),
+        catalog,
+      ),
+      NavDecision.openExternal,
+    );
+    expect(
+      decideNavigation(Uri.parse('http://accounts.spotify.com/'), catalog),
+      NavDecision.openExternal,
+    );
+  });
+
+  test(
+    'Spotify OAuth stays in-app without allowing unrelated provider pages',
+    () {
+      final catalog = Catalog.parse(source);
+      for (final url in [
+        'https://www.facebook.com/v23.0/dialog/oauth',
+        'https://www.facebook.com/login.php',
+        'https://m.facebook.com/v23.0/dialog/oauth',
+        'https://m.facebook.com/login.php',
+        'https://m.facebook.com/unified/login_via/app/',
+        'https://m.facebook.com/oauth2/redirect/',
+        'https://m.facebook.com/privacy/consent/lite/',
+        'https://m.facebook.com/dialog/consent/complete/',
+        'https://m.facebook.com/checkpoint/123',
+        'https://www.facebook.com/checkpoint/123',
+        'https://appleid.apple.com/auth/authorize',
+      ]) {
+        expect(
+          decideNavigation(Uri.parse(url), catalog, siteId: 'spotify'),
+          NavDecision.allowInApp,
+        );
+        expect(
+          decideNavigation(Uri.parse(url), catalog, siteId: 'youtube'),
+          NavDecision.openExternal,
+        );
+        expect(
+          decideNavigation(Uri.parse(url), catalog),
+          NavDecision.openExternal,
+        );
+      }
+      for (final url in [
+        'http://www.facebook.com/v23.0/dialog/oauth',
+        'https://www.facebook.com.evil.example/v23.0/dialog/oauth',
+        'https://appleid.apple.com.evil.example/auth/authorize',
+        'https://www.facebook.com/feed',
+        'https://m.facebook.com/feed',
+        'https://m.facebook.com/unified/other/',
+        'https://m.facebook.com/oauth2/other/',
+        'https://m.facebook.com/privacy/other/',
+        'https://m.facebook.com.evil.example/v23.0/dialog/oauth',
+        'http://m.facebook.com/v23.0/dialog/oauth',
+        'https://www.facebook.com:444/v23.0/dialog/oauth',
+        'https://user@appleid.apple.com/auth/authorize',
+        'https://www.spotify.com/premium/',
+      ]) {
+        expect(
+          decideNavigation(Uri.parse(url), catalog, siteId: 'spotify'),
+          NavDecision.openExternal,
+        );
+      }
+    },
+  );
+
+  test('categories must be a list of nonempty strings', () {
+    for (final invalid in [
+      'หนัง',
+      [1],
+      [''],
+    ]) {
+      final json = jsonDecode(source) as Map<String, dynamic>;
+      json['sites'][0]['categories'] = invalid;
+      expect(
+        () => Catalog.parse(jsonEncode(json)),
+        throwsA(isA<CatalogException>()),
+      );
+    }
   });
 
   test('configured search URLs encode Thai text and reserved characters', () {

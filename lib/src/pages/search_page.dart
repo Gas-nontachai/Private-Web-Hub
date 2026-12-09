@@ -148,7 +148,7 @@ class _SearchFilterDialog extends StatefulWidget {
 class _SearchFilterDialogState extends State<_SearchFilterDialog> {
   late final Set<String> _selected = {...widget.selectedSites};
   late final List<String> _categories = widget.sites
-      .map((site) => site.category)
+      .expand((site) => site.categories)
       .toSet()
       .toList();
   late final Set<String> _selectedCategories = {..._categories};
@@ -191,7 +191,7 @@ class _SearchFilterDialogState extends State<_SearchFilterDialog> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   for (final site in widget.sites.where(
-                    (site) => _selectedCategories.contains(site.category),
+                    (site) => site.categories.any(_selectedCategories.contains),
                   ))
                     CheckboxListTile(
                       dense: true,

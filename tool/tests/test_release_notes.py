@@ -6,15 +6,15 @@ from tool.release.generate_release_notes import render_notes
 class ReleaseNotesTests(unittest.TestCase):
     def test_initial_release_notes(self):
         notes = render_notes("v1.0.0", prior_tag="")
-        self.assertIn("# Movie.exe v1.0.0", notes)
+        self.assertIn("# Muan v1.0.0", notes)
         self.assertIn(
-            "https://github.com/Gas-nontachai/Private-Web-Hub/"
-            "releases/download/v1.0.0/Movie.exe-v1.0.0.apk",
+            "https://github.com/Gas-nontachai/muan/"
+            "releases/download/v1.0.0/Muan-v1.0.0.apk",
             notes,
         )
         self.assertIn(
-            "https://github.com/Gas-nontachai/Private-Web-Hub/"
-            "releases/download/v1.0.0/Movie.exe-v1.0.0.zip",
+            "https://github.com/Gas-nontachai/muan/"
+            "releases/download/v1.0.0/Muan-v1.0.0.zip",
             notes,
         )
         self.assertIn("Android app for supported movie and series websites.", notes)
@@ -24,13 +24,13 @@ class ReleaseNotesTests(unittest.TestCase):
 
     def test_later_release_notes_use_compare_link_without_invented_changes(self):
         notes = render_notes("v1.2.0", prior_tag="v1.1.0")
-        self.assertIn("# Movie.exe v1.2.0", notes)
+        self.assertIn("# Muan v1.2.0", notes)
         self.assertIn("/compare/v1.1.0...v1.2.0", notes)
         self.assertIn("No user-facing change details are provided", notes)
         self.assertNotIn("### Added", notes)
-        self.assertIn("Movie.exe-v1.2.0.apk", notes)
-        self.assertIn("Movie.exe-TV-v1.2.0.apk", notes)
-        self.assertIn("Movie.exe-v1.2.0.zip", notes)
+        self.assertIn("Muan-v1.2.0.apk", notes)
+        self.assertIn("Muan-TV-v1.2.0.apk", notes)
+        self.assertIn("Muan-v1.2.0.zip", notes)
 
     def test_invalid_or_non_prior_tags_are_rejected(self):
         for tag in ("1.0.0", "v1.2", "v1.0.0-beta"):

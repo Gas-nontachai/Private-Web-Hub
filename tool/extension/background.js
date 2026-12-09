@@ -12,7 +12,7 @@ const ready = (async () => {
   await engine.initStorage();
   const result = await engine.start(configuration(settings, rules));
   if (result.staticFiltersStatus?.errors?.length) throw new Error('Chrome could not enable all AdGuard rulesets');
-})().catch(error => {failure = [error.message, error.cause?.message || String(error.cause || ''), error.cause?.cause?.message].filter(Boolean).join(' '); console.error('Movie.exe AdGuard:', error);});
+})().catch(error => {failure = [error.message, error.cause?.message || String(error.cause || ''), error.cause?.cause?.message].filter(Boolean).join(' '); console.error('Muan AdGuard:', error);});
 let mutations = Promise.resolve();
 
 async function state() {

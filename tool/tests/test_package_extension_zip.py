@@ -15,7 +15,7 @@ class ExtensionZipTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.source = self.root / "extension"
         shutil.copytree(Path(__file__).resolve().parents[2] / "extension", self.source)
-        self.output = self.root / "Movie.exe-v1.0.1.zip"
+        self.output = self.root / "Muan-v1.0.1.zip"
 
     def test_load_unpacked_layout_and_version(self):
         original = (self.source / "manifest.json").read_bytes()
@@ -30,7 +30,7 @@ class ExtensionZipTests(unittest.TestCase):
             for name in names - {'manifest.json'}:
                 self.assertEqual(archive.read(name), (self.source / name).read_bytes())
             manifest = json.loads(archive.read("manifest.json"))
-            self.assertEqual(manifest["name"], "Movie.exe")
+            self.assertEqual(manifest["name"], "Muan")
             self.assertEqual(manifest["version"], "1.0.1")
         self.assertEqual((self.source / "manifest.json").read_bytes(), original)
 

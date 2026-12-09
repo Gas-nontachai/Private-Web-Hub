@@ -61,7 +61,7 @@
         video: el?.tagName === 'VIDEO',
         next: !!skipButton('next'),
         previous: !!skipButton('previous'),
-        title: String(title || metadata?.title || data?.title || document.title || 'Movie.exe').slice(0, 200),
+        title: String(title || metadata?.title || data?.title || document.title || 'Muan').slice(0, 200),
         artist: String(artist || metadata?.artist || data?.author || '').slice(0, 200),
         artwork: String(cover || metadata?.artwork?.[0]?.src || thumbnail || '').slice(0, 2048),
         position: Number.isFinite(el?.currentTime) ? el.currentTime : 0,

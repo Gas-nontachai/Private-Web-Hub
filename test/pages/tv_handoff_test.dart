@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import 'package:movieapps/src/core/media_playback.dart';
-import 'package:movieapps/src/core/ad_blocking.dart';
-import 'package:movieapps/src/core/catalog.dart';
-import 'package:movieapps/src/core/settings.dart';
-import 'package:movieapps/src/core/tv_remote.dart';
-import 'package:movieapps/src/pages/browser_page.dart';
-import 'package:movieapps/src/pages/tv_remote_page.dart';
+import 'package:muan/src/core/media_playback.dart';
+import 'package:muan/src/core/ad_blocking.dart';
+import 'package:muan/src/core/catalog.dart';
+import 'package:muan/src/core/settings.dart';
+import 'package:muan/src/core/tv_remote.dart';
+import 'package:muan/src/pages/browser_page.dart';
+import 'package:muan/src/pages/tv_remote_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _WebPlatform extends InAppWebViewPlatform {

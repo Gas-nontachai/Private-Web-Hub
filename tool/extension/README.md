@@ -18,14 +18,14 @@ rule count includes cosmetic/scriptlet rules, not just native network rules.
 | Build | `tool/extension` → `extension/adguard` | `tool/adguard` → `assets/adguard` |
 
 Chrome settings live in `chrome.storage.local.movieExtensionAdguard`; Android
-preferences and APK assets are unaffected. Turning AdGuard off leaves Movie.exe's
+preferences and APK assets are unaffected. Turning AdGuard off leaves Muan's
 existing hide/skip rules running. Reload after changing settings: a scriptlet's
 side effects cannot reliably be undone in the existing document. Chrome's
 allowlist covers the selected top-level host and its loaded frames; host matching
 for cosmetic rules remains AdGuard's responsibility.
 
 Generated compatibility exceptions suppress identical catalog CSS selectors and
-AdGuard's `trusted-click-element` / `trusted-dispatch-event` scriptlets. Movie.exe
+AdGuard's `trusted-click-element` / `trusted-dispatch-event` scriptlets. Muan
 owns skip/click behavior. Other AdGuard rules may still affect players; this is
 not a guarantee against every conflict. No broad CDN/video exemptions are added.
 
@@ -48,11 +48,11 @@ npm --prefix tool/extension run build
 npm --prefix tool/extension test
 python3 tool/generate_shared.py --check
 python3 -m unittest discover -s tool/tests -p 'test_*extension*.py'
-python3 -m tool.release.package_extension_zip extension v1.1.4 dist/Movie.exe-AdGuard-preview.zip
+python3 -m tool.release.package_extension_zip extension v1.1.4 dist/Muan-AdGuard-preview.zip
 ```
 
 Extract the ZIP and use **chrome://extensions → Developer mode → Load unpacked**.
-Replace/disable the older Movie.exe copy to avoid duplicate skip observers.
+Replace/disable the older Muan copy to avoid duplicate skip observers.
 For the real Chromium smoke test, set `CHROMIUM_PATH` to a Chrome for Testing
 executable and run `node tool/extension/browser-test.mjs`. It uses a fresh profile
 and local fixture server to verify real network blocking, cosmetics, scriptlets,

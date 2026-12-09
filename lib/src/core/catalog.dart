@@ -46,7 +46,7 @@ class Site {
   const Site({
     required this.id,
     required this.name,
-    required this.category,
+    required this.categories,
     required this.mark,
     required this.url,
     required this.hosts,
@@ -56,7 +56,7 @@ class Site {
   });
   final String id;
   final String name;
-  final String category;
+  final List<String> categories;
   final String mark;
   final Uri url;
   final List<String> hosts;
@@ -66,9 +66,9 @@ class Site {
 }
 
 class SiteSearch {
-  const SiteSearch({required this.path, required this.queryKey});
+  const SiteSearch({required this.path, this.queryKey});
   final String path;
-  final String queryKey;
+  final String? queryKey;
 }
 
 /// Builds a site's configured search URL with URI-safe query encoding.
@@ -77,9 +77,14 @@ Uri buildSearchUri(Site site, String query) {
   if (search == null) {
     throw ArgumentError.value(site.id, 'site', 'No search URL configured');
   }
+  if (search.queryKey == null) {
+    return site.url.replace(
+      pathSegments: [...Uri.parse(search.path).pathSegments, query],
+    );
+  }
   return site.url.replace(
     path: search.path,
-    queryParameters: {search.queryKey: query},
+    queryParameters: {search.queryKey!: query},
   );
 }
 
@@ -146,7 +151,10 @@ class Catalog {
     return Site(
       id: _str(j, 'id'),
       name: _str(j, 'name'),
-      category: j['category'] as String? ?? '',
+      categories: [
+        for (final category in _list(j, 'categories'))
+          _str({'category': category}, 'category'),
+      ],
       mark: _str(j, 'mark'),
       url: url,
       hosts: hosts,
@@ -161,7 +169,10 @@ class Catalog {
     if (!path.startsWith('/') || path.startsWith('//')) {
       throw CatalogException('Search path must be site-relative');
     }
-    return SiteSearch(path: path, queryKey: _str(json, 'queryKey'));
+    return SiteSearch(
+      path: path,
+      queryKey: json.containsKey('queryKey') ? _str(json, 'queryKey') : null,
+    );
   }
 
   static Rule _rule(Map<String, dynamic> j, List<String>? siteHosts) {
@@ -247,8 +258,8 @@ String buildRuleScript(
 
 enum NavDecision { allowInApp, openExternal }
 
-/// HTTPS catalog and Google sign-in/verification hosts stay in the app.
-NavDecision decideNavigation(Uri uri, Catalog catalog) {
+/// HTTPS catalog and sign-in pages stay in the app; Spotify OAuth is site-scoped.
+NavDecision decideNavigation(Uri uri, Catalog catalog, {String? siteId}) {
   const signInHosts = {
     'accounts.google.com',
     'accounts.google.co.th',
@@ -256,8 +267,26 @@ NavDecision decideNavigation(Uri uri, Catalog catalog) {
     'myaccount.google.com',
     'gds.google.com',
   };
+  final spotifySignIn =
+      siteId == 'spotify' &&
+      uri.userInfo.isEmpty &&
+      uri.port == 443 &&
+      ((uri.host == 'appleid.apple.com' && uri.path.startsWith('/auth/')) ||
+          (const {'www.facebook.com', 'm.facebook.com'}.contains(uri.host) &&
+              (RegExp(r'^/(v[0-9]+\.[0-9]+/)?dialog/oauth$')
+                      .hasMatch(uri.path) ||
+                  const {
+                    '/login.php',
+                    '/unified/login_via/app/',
+                    '/oauth2/redirect/',
+                    '/privacy/consent/lite/',
+                    '/dialog/consent/complete/',
+                  }.contains(uri.path) ||
+                  uri.path.startsWith('/checkpoint/'))));
   final inApp =
       uri.scheme == 'https' &&
-      (catalog.isAllowedHost(uri.host) || signInHosts.contains(uri.host));
+      (catalog.isAllowedHost(uri.host) ||
+          signInHosts.contains(uri.host) ||
+          spotifySignIn);
   return inApp ? NavDecision.allowInApp : NavDecision.openExternal;
 }

@@ -4,10 +4,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import 'package:movieapps/src/core/ad_blocking.dart';
-import 'package:movieapps/src/core/browser_protection.dart';
-import 'package:movieapps/src/core/catalog.dart';
-import 'package:movieapps/src/core/settings.dart';
+import 'package:muan/src/core/ad_blocking.dart';
+import 'package:muan/src/core/browser_protection.dart';
+import 'package:muan/src/core/catalog.dart';
+import 'package:muan/src/core/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Engine extends AdGuardEngine {
@@ -55,6 +55,64 @@ void main() {
     headers: {
       'Referer': 'https://frame.example/player',
       'Sec-Fetch-Dest': 'script',
+    },
+  );
+
+  test(
+    'Spotify grants only protected media to its exact HTTPS player origin',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final settings = await SiteSettings.load();
+      final spotify = BrowserProtection(
+        catalog: catalog,
+        site: catalog.sites.singleWhere((site) => site.id == 'spotify'),
+        settings: settings,
+      );
+      final drm = PermissionResourceType.PROTECTED_MEDIA_ID;
+      PermissionRequest request(String origin) => PermissionRequest(
+        origin: WebUri(origin),
+        resources: [
+          drm,
+          PermissionResourceType.MICROPHONE,
+          PermissionResourceType.CAMERA,
+        ],
+      );
+      final response = spotify.permissionResponse(
+        request('https://open.spotify.com'),
+      );
+      expect(response.action, PermissionResponseAction.GRANT);
+      expect(response.resources, [drm]);
+      for (final origin in [
+        'http://open.spotify.com',
+        'https://open.spotify.com.evil.example',
+        'https://accounts.spotify.com',
+        'https://open.spotify.com:444',
+      ]) {
+        expect(
+          spotify.permissionResponse(request(origin)).action,
+          PermissionResponseAction.DENY,
+        );
+      }
+      expect(
+        spotify
+            .permissionResponse(
+              PermissionRequest(
+                origin: WebUri('https://open.spotify.com'),
+                resources: [PermissionResourceType.MICROPHONE],
+              ),
+            )
+            .action,
+        PermissionResponseAction.DENY,
+      );
+      final other = BrowserProtection(
+        catalog: catalog,
+        site: site,
+        settings: settings,
+      );
+      expect(
+        other.permissionResponse(request('https://open.spotify.com')).action,
+        PermissionResponseAction.DENY,
+      );
     },
   );
 

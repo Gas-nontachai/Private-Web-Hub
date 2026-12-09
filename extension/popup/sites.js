@@ -34,5 +34,10 @@ const websites = [
     "name": "YouTube Music",
     "url": "https://music.youtube.com/",
     "mark": "YTM"
+  },
+  {
+    "name": "Spotify",
+    "url": "https://open.spotify.com/",
+    "mark": "SP"
   }
 ];

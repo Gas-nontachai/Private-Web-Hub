@@ -13,8 +13,8 @@ flutter build apk --profile --target-platform android-arm --dart-define=TV_PERF=
 ```
 
 Install the APK using the existing device workflow. Use the package actually
-installed: debug/profile use `com.nonthachai.privatewebhub.tvpreview`; release uses
-`com.nonthachai.privatewebhub`. Preview installs alongside release with separate
+installed: debug/profile use `com.nonthachai.muan.tvpreview`; release uses
+`com.nonthachai.muan`. Preview installs alongside release with separate
 settings. `TV_PERF` is ignored in release.
 Do not measure a debug build as proof of production performance.
 
@@ -42,7 +42,7 @@ this probe does not infer hardware decoding from resolution or ABI.
 With the app open and playing:
 
 ```sh
-python3 -m tool.android.measure_tv --package com.nonthachai.privatewebhub.tvpreview --seconds 60 > tv-baseline.jsonl
+python3 -m tool.android.measure_tv --package com.nonthachai.muan.tvpreview --seconds 60 > tv-baseline.jsonl
 ```
 
 Use `--serial DEVICE` when more than one ADB device is connected. This reads
@@ -51,7 +51,7 @@ seconds, plus CPU samples from `top` restricted to the observed PIDs.
 CPU at 100% represents one core; multi-threaded processes can exceed 100%.
 This avoids the stale multi-minute window sometimes returned by `dumpsys cpuinfo`.
 Renderer candidates can belong to other apps; close unrelated apps and do not
-sum them as definitely belonging to Movie.exe. Missing memory data is `null`,
+sum them as definitely belonging to Muan. Missing memory data is `null`,
 not zero. The capture itself has overhead; use the same capture in both runs.
 No URLs, cookies or page bodies are collected by these tools.
 

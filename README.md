@@ -1,4 +1,4 @@
-# Movie.exe
+# Muan
 
 Android app that opens allowlisted sites (SerieDay, 037HDD, GoSeries4K) in a WebView and applies the
 same declarative ad-hiding rules as the bundled [Chrome extension](extension/).
@@ -7,7 +7,7 @@ same declarative ad-hiding rules as the bundled [Chrome extension](extension/).
 - Runtime: `assets/runtime/rule_runtime.js` (bundled, idempotent; no remote code execution).
 - Generate shared assets: `python3 tool/generate_shared.py`; verify them: `python3 tool/generate_shared.py --check`
 - Settings: per-site rule toggles, clear browsing data, rule version.
-- Search: Explore opens configured site search pages in parallel WebViews. Each tab shows its own load state and keeps the existing host rules. Site search URL patterns live in the optional `search` catalog field; adding one requires a same-site path and query key.
+- Search: Explore opens configured site search pages in parallel WebViews. Each tab shows its own load state and keeps the existing host rules. Site search URL patterns live in the optional `search` catalog field; adding one requires a same-site path and optional query key. Without a query key, the query is appended as one encoded path segment (Spotify). Sites have a `categories` list; a site may belong to several categories.
 
 Search currently displays each website's own results page in a source tab. It does not extract and merge poster/title cards into a native result list.
 
@@ -62,12 +62,12 @@ dialog cancels an active download; downloads do not resume after an app restart.
 ## Release
 
 The existing [release workflow](.github/workflows/release.yml) builds and publishes
-**Movie.exe vX.Y.Z** to GitHub Releases in `Gas-nontachai/Private-Web-Hub`, with exactly three uploaded assets:
+**Muan vX.Y.Z** to GitHub Releases in `Gas-nontachai/muan`, with exactly three uploaded assets:
 
 ```text
-Movie.exe-v1.0.1.apk
-Movie.exe-TV-v1.0.1.apk
-Movie.exe-v1.0.1.zip
+Muan-v1.0.1.apk
+Muan-TV-v1.0.1.apk
+Muan-v1.0.1.zip
 ```
 
 No split APKs, extension CRX files, checksum files, private keys or keystores are
@@ -230,7 +230,7 @@ The same app supports Android phones and Android TV / Google TV. TV mode is
 detected from Android device features, not the screen width. Install the TV APK
 from Releases for ARM TVs; the universal APK also supports x86_64.
 
-1. Open Movie.exe on TV. Select the phone icon (**จับคู่มือถือ**) to display a
+1. Open Muan on TV. Select the phone icon (**จับคู่มือถือ**) to display a
    six-digit pairing code (valid for two minutes), local address and identity number.
 2. On an Android phone on the same Wi-Fi, select **เชื่อมต่อ TV**. Pick the TV
    or enter its IP address (port 47831). Choose pairing when prompted.
@@ -263,8 +263,8 @@ certificate. Pairing credentials are encrypted using a Keystore key and excluded
 from backups. No accounts, cloud service, casting, remote JavaScript, cookie
 transfer or playback-position sync are included.
 
-Debug and profile builds create **Movie.exe TV Preview** with application ID
-`com.nonthachai.privatewebhub.tvpreview`, which installs alongside the release app
+Debug and profile builds create **Muan TV Preview** with application ID
+`com.nonthachai.muan.tvpreview`, which installs alongside the release app
 and keeps separate settings. CI uploads this preview APK as a downloadable artifact.
 Release APKs retain the original application ID and signing configuration.
 
@@ -296,7 +296,7 @@ licenses and limitations](tool/adguard/README.md) before updating or distributin
 The Chrome extension has a separate MV3 AdGuard integration using native DNR
 and TsWebExtension, with Base, Tracking Protection and Mobile Ads applied globally
 to permitted HTTP/HTTPS pages. Its popup controls the master switch and a per-host
-exception. Existing Movie.exe hide/skip rules stay independent. Chrome settings,
+exception. Existing Muan hide/skip rules stay independent. Chrome settings,
 engine builds and assets are separate from Android; see
 [Chrome build, installation and limitations](tool/extension/README.md).
 
@@ -337,3 +337,7 @@ Checks: `node --test tool/tests/test_media_runtime.cjs`, `flutter analyze`,
 `flutter test`, and an Android debug APK build. Emulator smoke checks cover PiP,
 audio-only and screen-off with a controlled HTML5 video fixture; this is not a
 15–30 minute real-device YouTube/YouTube Music playback certification.
+
+## Muan migration
+
+Muan uses Android package `com.nonthachai.muan` and installs separately from the legacy Movie.exe app (`com.nonthachai.privatewebhub`). Existing settings, history, cookies and logins are not transferred automatically. Keep the legacy app until any needed data has been moved. No export/import or bridge release is included. Test both apps side by side before publishing. Preserve the Chrome extension ID where possible to retain its data.
