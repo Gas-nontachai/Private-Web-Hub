@@ -157,7 +157,10 @@ class MediaPlayback(private val activity: MainActivity, private val channel: Met
         foreground = false
         if (!supported) return
         if (!(activity.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager).isInteractive && playing) audioOnly = true
-        if (!activity.isInPictureInPictureMode && !audioOnly) command("stop")
+        // Recents stops the activity before the launcher decides whether to auto-enter PiP.
+        val awaitingPip = Build.VERSION.SDK_INT >= 31 && owner != null && playing && state.optBoolean("video") &&
+            !activity.isFinishing && activity.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+        if (!activity.isInPictureInPictureMode && !audioOnly && !awaitingPip) command("stop")
     }
     companion object { const val ACTION_AUDIO = "com.nonthachai.muan.MEDIA_AUDIO" }
 }
