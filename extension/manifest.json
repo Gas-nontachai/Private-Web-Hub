@@ -113,6 +113,19 @@
     },
     {
       "matches": [
+        "https://open.spotify.com/*",
+        "http://open.spotify.com/*",
+        "https://accounts.spotify.com/*",
+        "http://accounts.spotify.com/*"
+      ],
+      "css": [
+        "rules/spotify.css"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
         "https://*/*",
         "http://*/*"
       ],

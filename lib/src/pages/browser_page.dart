@@ -165,7 +165,10 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
         MediaPlayback.instance.attach(
           _mediaOwner,
           widget.catalog.allowedHosts,
-          allowSkip: const {'youtube', 'youtube-music'}.contains(widget.site.id),
+          allowSkip: const {
+            'youtube',
+            'youtube-music',
+          }.contains(widget.site.id),
         ),
       );
     }
@@ -469,6 +472,7 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
                                 decideNavigation(
                                       (_resumeUrl ?? widget.initialUrl)!,
                                       widget.catalog,
+                                      siteId: widget.site.id,
                                     ) ==
                                     NavDecision.allowInApp
                             ? (_resumeUrl ?? widget.initialUrl)!
@@ -542,7 +546,11 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
                     shouldOverrideUrlLoading: (c, action) async {
                       final uri = action.request.url?.uriValue;
                       if (uri == null) return NavigationActionPolicy.CANCEL;
-                      final decision = decideNavigation(uri, widget.catalog);
+                      final decision = decideNavigation(
+                        uri,
+                        widget.catalog,
+                        siteId: widget.site.id,
+                      );
                       if (kDebugMode) {
                         debugPrint(
                           '[navigation] ${decision.name} '
@@ -593,7 +601,11 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
                             : BrowserLoadState.failed,
                       );
                       if (uri != null &&
-                          decideNavigation(uri, widget.catalog) ==
+                          decideNavigation(
+                                uri,
+                                widget.catalog,
+                                siteId: widget.site.id,
+                              ) ==
                               NavDecision.allowInApp &&
                           _error == null) {
                         await widget.settings.browsing.recordVisit(
@@ -630,10 +642,7 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
                     onEnterFullscreen: (c) => _setFullscreen(true),
                     onExitFullscreen: (c) => _setFullscreen(false),
                     onPermissionRequest: (c, request) async =>
-                        PermissionResponse(
-                          resources: request.resources,
-                          action: PermissionResponseAction.DENY,
-                        ),
+                        _protection.permissionResponse(request),
                   ),
                   if (widget.settings.blockAdsEnabled && _adguardScript == null)
                     const Align(
@@ -668,7 +677,11 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
   Future<void> _saveCurrentPage(String collection) async {
     final url = await _controller?.getUrl();
     if (url == null ||
-        decideNavigation(url.uriValue, widget.catalog) !=
+        decideNavigation(
+              url.uriValue,
+              widget.catalog,
+              siteId: widget.site.id,
+            ) !=
             NavDecision.allowInApp) {
       return;
     }

@@ -58,6 +58,15 @@ class SharedTests(unittest.TestCase):
         self.assertEqual(data['extension/assets/fonts/Kanit-Regular.ttf'], b'new font fixture')
         self.assertEqual(data['extension/assets/fonts/OFL-Kanit.txt'], (self.root / 'assets/fonts/OFL-Kanit.txt').read_bytes())
 
+    def test_spotify_reaches_popup_and_manifest(self):
+        data = outputs(self.root)
+        self.assertIn(b'Spotify', data['extension/popup/sites.js'])
+        self.assertIn(b'https://open.spotify.com/', data['extension/popup/sites.js'])
+        manifest = json.loads(data['extension/manifest.json'])
+        script = next(script for script in manifest['content_scripts'] if script.get('css') == ['rules/spotify.css'])
+        self.assertIn('https://open.spotify.com/*', script['matches'])
+        self.assertIn('extension/rules/spotify.css', data)
+
     def test_narrow_rule_scope_is_rejected(self):
         path = self.root / 'assets/catalog/websites.json'
         catalog = json.loads(path.read_text())

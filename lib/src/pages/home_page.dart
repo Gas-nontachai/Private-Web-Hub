@@ -271,7 +271,7 @@ class _HomePageState extends State<HomePage> {
                               vertical: 3,
                             ),
                             child: Text(
-                              site.category,
+                              site.categories.join(', '),
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 9,

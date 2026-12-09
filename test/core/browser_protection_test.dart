@@ -58,6 +58,64 @@ void main() {
     },
   );
 
+  test(
+    'Spotify grants only protected media to its exact HTTPS player origin',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final settings = await SiteSettings.load();
+      final spotify = BrowserProtection(
+        catalog: catalog,
+        site: catalog.sites.singleWhere((site) => site.id == 'spotify'),
+        settings: settings,
+      );
+      final drm = PermissionResourceType.PROTECTED_MEDIA_ID;
+      PermissionRequest request(String origin) => PermissionRequest(
+        origin: WebUri(origin),
+        resources: [
+          drm,
+          PermissionResourceType.MICROPHONE,
+          PermissionResourceType.CAMERA,
+        ],
+      );
+      final response = spotify.permissionResponse(
+        request('https://open.spotify.com'),
+      );
+      expect(response.action, PermissionResponseAction.GRANT);
+      expect(response.resources, [drm]);
+      for (final origin in [
+        'http://open.spotify.com',
+        'https://open.spotify.com.evil.example',
+        'https://accounts.spotify.com',
+        'https://open.spotify.com:444',
+      ]) {
+        expect(
+          spotify.permissionResponse(request(origin)).action,
+          PermissionResponseAction.DENY,
+        );
+      }
+      expect(
+        spotify
+            .permissionResponse(
+              PermissionRequest(
+                origin: WebUri('https://open.spotify.com'),
+                resources: [PermissionResourceType.MICROPHONE],
+              ),
+            )
+            .action,
+        PermissionResponseAction.DENY,
+      );
+      final other = BrowserProtection(
+        catalog: catalog,
+        site: site,
+        settings: settings,
+      );
+      expect(
+        other.permissionResponse(request('https://open.spotify.com')).action,
+        PermissionResponseAction.DENY,
+      );
+    },
+  );
+
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     settings = await SiteSettings.load();

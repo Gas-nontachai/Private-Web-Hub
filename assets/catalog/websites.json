@@ -5,14 +5,20 @@
     {
       "id": "serieday",
       "name": "SerieDay",
-      "category": "หนัง/ซีรี่ย์",
+      "categories": [
+        "หนัง",
+        "ซีรี่ย์"
+      ],
       "mark": "SD",
       "url": "https://www.seriedays-z.com/",
       "hosts": [
         "www.serieday-z.com",
         "www.seriedays-z.com"
       ],
-      "search": { "path": "/search_movie/", "queryKey": "keyword" },
+      "search": {
+        "path": "/search_movie/",
+        "queryKey": "keyword"
+      },
       "enabled": true,
       "rules": [
         {
@@ -39,14 +45,20 @@
     {
       "id": "037hdd",
       "name": "037HDD",
-      "category": "หนัง/ซีรี่ย์",
+      "categories": [
+        "หนัง",
+        "ซีรี่ย์"
+      ],
       "mark": "037",
       "url": "https://www.037hddmovie.net/",
       "hosts": [
         "www.037-hdd.com",
         "www.037hddmovie.net"
       ],
-      "search": { "path": "/", "queryKey": "s" },
+      "search": {
+        "path": "/",
+        "queryKey": "s"
+      },
       "enabled": true,
       "rules": [
         {
@@ -73,14 +85,20 @@
     {
       "id": "goseries4k",
       "name": "GoSeries4K",
-      "category": "หนัง/ซีรี่ย์",
+      "categories": [
+        "หนัง",
+        "ซีรี่ย์"
+      ],
       "mark": "G4K",
       "url": "https://www.goseries4k.com/",
       "hosts": [
         "goseries4k.com",
         "www.goseries4k.com"
       ],
-      "search": { "path": "/", "queryKey": "s" },
+      "search": {
+        "path": "/",
+        "queryKey": "s"
+      },
       "enabled": true,
       "rules": [
         {
@@ -105,26 +123,36 @@
     {
       "id": "movie2freehd",
       "name": "Movie2FreeHD",
-      "category": "หนัง",
+      "categories": [
+        "หนัง"
+      ],
       "mark": "M2F",
       "url": "https://movie2freehd.com/",
       "hosts": [
         "movie2freehd.com"
       ],
-      "search": { "path": "/", "queryKey": "s" },
+      "search": {
+        "path": "/",
+        "queryKey": "s"
+      },
       "enabled": true,
       "rules": []
     },
     {
       "id": "animeruka",
       "name": "AnimeRuka",
-      "category": "อนิเมะ",
+      "categories": [
+        "อนิเมะ"
+      ],
       "mark": "AR",
       "url": "https://animeruka.com/",
       "hosts": [
         "animeruka.com"
       ],
-      "search": { "path": "/", "queryKey": "s" },
+      "search": {
+        "path": "/",
+        "queryKey": "s"
+      },
       "enabled": true,
       "rules": [
         {
@@ -151,7 +179,9 @@
     {
       "id": "youtube",
       "name": "YouTube",
-      "category": "วิดีโอ",
+      "categories": [
+        "วิดีโอ"
+      ],
       "mark": "YT",
       "url": "https://www.youtube.com/",
       "hosts": [
@@ -159,20 +189,46 @@
         "www.youtube.com",
         "m.youtube.com"
       ],
-      "search": { "path": "/results", "queryKey": "search_query" },
+      "search": {
+        "path": "/results",
+        "queryKey": "search_query"
+      },
       "enabled": true,
       "rules": []
     },
     {
       "id": "youtube-music",
       "name": "YouTube Music",
-      "category": "เพลง",
+      "categories": [
+        "เพลง"
+      ],
       "mark": "YTM",
       "url": "https://music.youtube.com/",
       "hosts": [
         "music.youtube.com"
       ],
-      "search": { "path": "/search", "queryKey": "q" },
+      "search": {
+        "path": "/search",
+        "queryKey": "q"
+      },
+      "enabled": true,
+      "rules": []
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "categories": [
+        "เพลง"
+      ],
+      "mark": "SP",
+      "url": "https://open.spotify.com/",
+      "hosts": [
+        "open.spotify.com",
+        "accounts.spotify.com"
+      ],
+      "search": {
+        "path": "/search"
+      },
       "enabled": true,
       "rules": []
     }

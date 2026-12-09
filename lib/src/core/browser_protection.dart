@@ -20,6 +20,30 @@ class BrowserProtection {
   final SiteSettings settings;
   final AdGuardEngine _engine;
 
+  PermissionResponse permissionResponse(PermissionRequest request) {
+    final origin = request.origin;
+    final trusted =
+        site.id == 'spotify' &&
+        origin.scheme == 'https' &&
+        origin.host == 'open.spotify.com' &&
+        origin.port == 443 &&
+        origin.userInfo.isEmpty;
+    final resources = trusted
+        ? request.resources
+              .where(
+                (resource) =>
+                    resource == PermissionResourceType.PROTECTED_MEDIA_ID,
+              )
+              .toList()
+        : <PermissionResourceType>[];
+    return PermissionResponse(
+      resources: resources,
+      action: resources.isEmpty
+          ? PermissionResponseAction.DENY
+          : PermissionResponseAction.GRANT,
+    );
+  }
+
   String get settingsSnapshot => [
     settings.blockAdsEnabled,
     for (final feature in ['network', 'cosmetic', 'scriptlets'])
