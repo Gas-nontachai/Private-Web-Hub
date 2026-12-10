@@ -64,20 +64,8 @@ class BrowsingData {
 
   Future<void> clearHistory() => _prefs.remove('browse_history');
 
-  List<SavedPage> savedPages(String collection) {
-    try {
-      final values =
-          jsonDecode(_prefs.getString('saved_pages') ?? '[]') as List;
-      return [
-        for (final value in values)
-          if (value is Map<String, dynamic> &&
-              value['collection'] == collection)
-            SavedPage.fromJson(value),
-      ];
-    } catch (_) {
-      return [];
-    }
-  }
+  List<SavedPage> savedPages(String collection) =>
+      _allSavedPages().where((page) => page.collection == collection).toList();
 
   Future<void> toggleSavedPage(
     Site site,
@@ -87,14 +75,7 @@ class BrowsingData {
     String? posterUrl,
   }) async {
     final identity = normalizeIdentityUrl(url);
-    final pages = <SavedPage>[];
-    try {
-      final values =
-          jsonDecode(_prefs.getString('saved_pages') ?? '[]') as List;
-      pages.addAll(
-        values.whereType<Map<String, dynamic>>().map(SavedPage.fromJson),
-      );
-    } catch (_) {}
+    final pages = _allSavedPages();
     final existing = pages.indexWhere(
       (p) =>
           p.siteId == site.id &&
@@ -124,24 +105,30 @@ class BrowsingData {
   }
 
   Future<void> removeSavedPage(SavedPage entry) async {
-    final values = savedPages(entry.collection)
-        .where((p) => p != entry)
-        .toList();
-    final other = _allSavedPages().where(
-      (p) => p.collection != entry.collection,
-    );
     await _prefs.setString(
       'saved_pages',
-      jsonEncode([...values, ...other].map((p) => p.toJson()).toList()),
+      jsonEncode(
+        _allSavedPages()
+            .where((p) => p != entry)
+            .map((p) => p.toJson())
+            .toList(),
+      ),
     );
   }
 
   List<SavedPage> _allSavedPages() {
     try {
-      return (jsonDecode(_prefs.getString('saved_pages') ?? '[]') as List)
-          .whereType<Map<String, dynamic>>()
-          .map(SavedPage.fromJson)
-          .toList();
+      final values =
+          jsonDecode(_prefs.getString('saved_pages') ?? '[]') as List;
+      final pages = <SavedPage>[];
+      for (final value in values.whereType<Map<String, dynamic>>()) {
+        try {
+          pages.add(SavedPage.fromJson(value));
+        } catch (_) {
+          // Keep valid pages when another stored entry is damaged.
+        }
+      }
+      return pages;
     } catch (_) {
       return [];
     }

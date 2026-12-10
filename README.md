@@ -29,7 +29,7 @@
 | Feature | Description |
 | :--- | :--- |
 | **🛡️ Less distraction** | Built-in AdGuard integration and site-specific hiding and skip controls. |
-| **🔎 Explore across websites** | Search supported websites in parallel and switch between their own results pages. |
+| **🔎 Explore across websites** | Search supported websites and switch between their own results pages. |
 | **📲 Phone to TV** | Open a supported website on your TV and use your Android phone as a remote over local Wi-Fi. |
 | **🎧 Keep listening** | Picture-in-picture and audio-only playback for compatible Android mobile players. |
 | **🔄 Stay up to date** | Download Android updates in-app from GitHub Releases. |
@@ -66,6 +66,7 @@ The website catalog and design tokens are shared between Android and the Chrome 
 | Resource | Description |
 | :--- | :--- |
 | [Technical documentation](docs/TECHNICAL.md) | Full project structure, release/signing, shared assets, TV pairing, blocking, background playback and migration. |
+| [Production readiness](docs/PRODUCTION_READINESS.md) | Cleanup results, verification evidence and unresolved release risks. |
 | [Website catalog](assets/catalog/websites.json) | Supported websites, search configuration and site-specific rules. |
 | [Design tokens](assets/design/design_tokens.json) | Shared colors and UI constants. |
 | [AdGuard integration](tool/adguard/README.md) | Engine, build, licenses and limitations. |

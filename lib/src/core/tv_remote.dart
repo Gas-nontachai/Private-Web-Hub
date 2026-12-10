@@ -32,7 +32,8 @@ Map<String, dynamic> validateRemoteCommand(Object? value, Catalog catalog) {
     final uri = raw is String && raw.length <= 8192 ? Uri.tryParse(raw) : null;
     if (uri == null ||
         uri.userInfo.isNotEmpty ||
-        decideNavigation(uri, catalog) != NavDecision.allowInApp) {
+        uri.scheme != 'https' ||
+        !catalog.isAllowedHost(uri.host)) {
       throw const FormatException('URL is not allowed on TV');
     }
   }

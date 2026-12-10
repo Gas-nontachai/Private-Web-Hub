@@ -25,6 +25,8 @@ void main() {
         'file:///data/local/tmp/file',
         'https://www.serieday-z.com.evil.example/',
         'https://user:password@www.serieday-z.com/',
+        'https://accounts.google.com/signin',
+        'https://myaccount.google.com/',
         '',
       ]) {
         expect(
