@@ -31,6 +31,7 @@ class MediaPlayback(private val activity: MainActivity, private val channel: Met
     private var attempts = 0
     private var generation = 0
     val playing get() = state.optBoolean("playing")
+    private val canPip get() = state.optBoolean("pip", state.optBoolean("video"))
     private val supported get() = Build.VERSION.SDK_INT >= 26 && !activity.isTelevision
     private val poll = object : Runnable {
         override fun run() {
@@ -128,12 +129,12 @@ class MediaPlayback(private val activity: MainActivity, private val channel: Met
         val play = RemoteAction(Icon.createWithResource(activity, if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play),
             if (playing) "พัก" else "เล่น", "เล่น / พัก", toggle)
         val builder = PictureInPictureParams.Builder().setAspectRatio(aspectRatio()).setActions(listOf(play, headphone))
-        if (Build.VERSION.SDK_INT >= 31) builder.setAutoEnterEnabled(owner != null && playing && state.optBoolean("video") && !audioOnly)
+        if (Build.VERSION.SDK_INT >= 31) builder.setAutoEnterEnabled(owner != null && playing && canPip && !audioOnly)
         try { activity.setPictureInPictureParams(builder.build()) } catch (_: IllegalStateException) { }
     }
     fun leave() {
         if (!supported || !playing || audioOnly) return
-        if (!state.optBoolean("video") || !activity.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
+        if (!canPip || !activity.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
             audioOnly = true
             return
         }
@@ -158,7 +159,7 @@ class MediaPlayback(private val activity: MainActivity, private val channel: Met
         if (!supported) return
         if (!(activity.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager).isInteractive && playing) audioOnly = true
         // Recents can stop the activity while playback must continue for the next app switch.
-        val awaitingPip = Build.VERSION.SDK_INT >= 31 && owner != null && playing && state.optBoolean("video") &&
+        val awaitingPip = Build.VERSION.SDK_INT >= 31 && owner != null && playing && canPip &&
             !activity.isFinishing && activity.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
         if (!activity.isInPictureInPictureMode && !audioOnly && !awaitingPip) command("stop")
     }

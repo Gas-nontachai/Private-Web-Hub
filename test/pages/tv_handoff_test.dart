@@ -117,6 +117,7 @@ void main() {
         await tester.runAsync(
           () => Future.wait([
             rootBundle.loadString('assets/runtime/rule_runtime.js'),
+            rootBundle.loadString('assets/runtime/media_runtime.js'),
             rootBundle.loadString('assets/adguard/page.js'),
           ]),
         );
@@ -177,6 +178,13 @@ void main() {
           expect(
             platform.views.single.params.initialUserScripts!.length,
             action == 'retry' ? 2 : 1,
+          );
+          final rules = platform.views.single.params.initialUserScripts!.last;
+          expect(rules.source, contains('window.__mvMedia'));
+          expect(rules.forMainFrameOnly, false);
+          expect(
+            rules.injectionTime,
+            UserScriptInjectionTime.AT_DOCUMENT_START,
           );
           expect(settings.blockAdsEnabled, true);
           if (action == 'continue') {
@@ -248,7 +256,10 @@ void main() {
               .setMockMethodCallHandler(TvRemoteLink.channel, null);
         });
         await tester.runAsync(
-          () => rootBundle.loadString('assets/runtime/rule_runtime.js'),
+          () => Future.wait([
+            rootBundle.loadString('assets/runtime/rule_runtime.js'),
+            rootBundle.loadString('assets/runtime/media_runtime.js'),
+          ]),
         );
         final catalog = Catalog.parse(
           File('assets/catalog/websites.json').readAsStringSync(),

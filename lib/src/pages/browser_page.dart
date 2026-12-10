@@ -241,6 +241,12 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
         _resumeUrl ?? widget.initialUrl ?? widget.site.url,
         useAdGuard: !bypass,
       );
+      if (_supportsMedia) {
+        final media = await rootBundle.loadString(
+          'assets/runtime/media_runtime.js',
+        );
+        scripts.rules.source = '$media;\n${scripts.rules.source}';
+      }
       if (!mounted || generation != _preparationGeneration) return;
       setState(() {
         _adguardScript = scripts.adguard;
