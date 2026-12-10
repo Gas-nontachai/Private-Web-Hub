@@ -166,6 +166,7 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
           allowSkip: const {
             'youtube',
             'youtube-music',
+            'spotify',
           }.contains(widget.site.id),
         ),
       );

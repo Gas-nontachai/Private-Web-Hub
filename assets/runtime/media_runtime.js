@@ -102,6 +102,11 @@
     return selected;
   }
   function skipButton(action) {
+    if (spotify) {
+      const button = document.querySelector(action === 'next'
+        ? '[data-testid="npv-skip-forward-button"]' : '[data-testid="npv-skip-previous-button"]');
+      return button && !button.disabled && button.getAttribute('aria-disabled') !== 'true' ? button : null;
+    }
     const selectors = action === 'next'
       ? ['ytmusic-player-bar .next-button', '.ytp-next-button', 'button.player-middle-controls-prev-next-button[aria-label="Next video"]']
       : ['ytmusic-player-bar .previous-button', '.ytp-prev-button', 'button.player-middle-controls-prev-next-button[aria-label="Previous video"]'];

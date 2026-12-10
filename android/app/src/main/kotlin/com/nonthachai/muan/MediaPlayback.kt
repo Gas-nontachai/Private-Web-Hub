@@ -128,7 +128,16 @@ class MediaPlayback(private val activity: MainActivity, private val channel: Met
         val toggle = PlaybackService.pending(activity, if (playing) "pause" else "play")
         val play = RemoteAction(Icon.createWithResource(activity, if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play),
             if (playing) "พัก" else "เล่น", "เล่น / พัก", toggle)
-        val builder = PictureInPictureParams.Builder().setAspectRatio(aspectRatio()).setActions(listOf(play, headphone))
+        val actions = mutableListOf<RemoteAction>()
+        if (allowSkip && state.optBoolean("previous")) actions.add(RemoteAction(
+            Icon.createWithResource(activity, android.R.drawable.ic_media_previous),
+            "ก่อนหน้า", "ก่อนหน้า", PlaybackService.pending(activity, "previous")))
+        actions.add(play)
+        if (allowSkip && state.optBoolean("next")) actions.add(RemoteAction(
+            Icon.createWithResource(activity, android.R.drawable.ic_media_next),
+            "ถัดไป", "ถัดไป", PlaybackService.pending(activity, "next")))
+        if (actions.size < 3) actions.add(headphone)
+        val builder = PictureInPictureParams.Builder().setAspectRatio(aspectRatio()).setActions(actions)
         if (Build.VERSION.SDK_INT >= 31) builder.setAutoEnterEnabled(owner != null && playing && canPip && !audioOnly)
         try { activity.setPictureInPictureParams(builder.build()) } catch (_: IllegalStateException) { }
     }

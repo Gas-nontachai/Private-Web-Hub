@@ -411,3 +411,37 @@ test('Spotify keeps now playing when browsing removes the player, but clears it 
   assert.equal(next.artwork, '');
   assert.equal(next.pip, false);
 });
+
+test('previous track is reported and dispatched only when its button is enabled', () => {
+  const {api, next: previous, stats} = fixture('.ytp-prev-button');
+  assert.equal(api.snapshot().previous, true);
+  assert.equal(api.snapshot().next, false);
+  api.command('previous');
+  assert.equal(stats().nextClicks, 1);
+  previous.getAttribute = name => name === 'aria-disabled' ? 'true' : null;
+  assert.equal(api.snapshot().previous, false);
+  api.command('previous');
+  assert.equal(stats().nextClicks, 1);
+});
+
+for (const [action, selector] of [['next', '[data-testid="npv-skip-forward-button"]'],
+  ['previous', '[data-testid="npv-skip-previous-button"]']]) {
+  test(`Spotify exposes and dispatches ${action} only when its real player button is enabled`, () => {
+    const {env, api} = spotifyFixture();
+    let clicks = 0;
+    const button = {disabled: false, getAttribute: () => null, click() { clicks++; }};
+    env.document.querySelector = query => query === selector ? button : null;
+    assert.equal(api.snapshot()[action], true);
+    api.command(action);
+    assert.equal(clicks, 1);
+    button.disabled = true;
+    assert.equal(api.snapshot()[action], false);
+    api.command(action);
+    assert.equal(clicks, 1);
+    button.disabled = false;
+    button.getAttribute = key => key === 'aria-disabled' ? 'true' : null;
+    assert.equal(api.snapshot()[action], false);
+    api.command(action);
+    assert.equal(clicks, 1);
+  });
+}
