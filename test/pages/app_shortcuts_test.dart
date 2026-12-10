@@ -101,7 +101,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.runAsync(
-      () => rootBundle.loadString('assets/runtime/rule_runtime.js'),
+      () => Future.wait([
+        rootBundle.loadString('assets/runtime/rule_runtime.js'),
+        rootBundle.loadString('assets/runtime/media_runtime.js'),
+      ]),
     );
     await tester.pumpWidget(
       MaterialApp(
