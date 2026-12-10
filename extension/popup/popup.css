@@ -12,7 +12,7 @@ p,h1,h2 { margin: 0; }
 h1 { font-size: 22px; font-weight: 600; line-height: 1.25; }
 h2 { font-size: 15px; font-weight: 600; }
 small,.muted { color: var(--appTextMuted); font-size: 11px; }
-.popup { height: 568px; max-height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+.popup { height: 568px; display: flex; flex-direction: column; overflow: hidden; }
 .brand { background: var(--iconBackground); color: var(--appBackground); display: flex; align-items: center; justify-content: space-between; padding: 11px 15px; min-height: 62px; flex-shrink: 0; border-bottom: 3px solid var(--appBackground); }
 .brand-copy { display: grid; gap: 4px; }
 .brand-copy span,.eyebrow { font-size: 10px; letter-spacing: 1px; font-weight: 600; }
