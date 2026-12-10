@@ -43,7 +43,7 @@ class PlaybackService : Service() {
         val uri = try { URI(url) } catch (_: Exception) { return }
         val host = uri.host ?: return
         if (uri.scheme != "https" || uri.userInfo != null || uri.port !in listOf(-1, 443) ||
-            !(host == "i.ytimg.com" || host.endsWith(".googleusercontent.com"))) return
+            !(host == "i.ytimg.com" || host == "i.scdn.co" || host.endsWith(".googleusercontent.com"))) return
         artworkWorker.execute {
             val bitmap = try {
                 val connection = uri.toURL().openConnection() as HttpURLConnection
