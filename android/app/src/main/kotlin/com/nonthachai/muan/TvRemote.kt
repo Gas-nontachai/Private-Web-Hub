@@ -355,7 +355,7 @@ class TvRemote(private val activity: Activity, private val channel: MethodChanne
     }
 
     private fun writeSecret(name: String, value: JSONObject?) {
-        if (value == null) { prefs.edit().remove(name).commit(); return }
+        if (value == null) { check(prefs.edit().remove(name).commit()) { "Could not remove pairing" }; return }
         if (!store.containsAlias(SECRET_ALIAS)) KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").apply {
             init(KeyGenParameterSpec.Builder(SECRET_ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build())

@@ -157,7 +157,7 @@ class MediaPlayback(private val activity: MainActivity, private val channel: Met
         foreground = false
         if (!supported) return
         if (!(activity.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager).isInteractive && playing) audioOnly = true
-        // Recents stops the activity before the launcher decides whether to auto-enter PiP.
+        // Recents can stop the activity while playback must continue for the next app switch.
         val awaitingPip = Build.VERSION.SDK_INT >= 31 && owner != null && playing && state.optBoolean("video") &&
             !activity.isFinishing && activity.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
         if (!activity.isInPictureInPictureMode && !audioOnly && !awaitingPip) command("stop")

@@ -118,4 +118,58 @@ void main() {
       'browse_history',
     });
   });
+
+  for (final operation in ['read', 'toggle', 'remove']) {
+    test(
+      'a malformed saved page preserves other pages during $operation',
+      () async {
+        final saved = {
+          'siteId': 'demo',
+          'url': 'https://example.com/page',
+          'identityUrl': 'https://example.com/page',
+          'title': 'Saved',
+          'savedAt': '2026-01-01T00:00:00.000',
+          'collection': 'favorite',
+        };
+        SharedPreferences.setMockInitialValues({
+          'saved_pages': jsonEncode([saved]),
+        });
+        final settings = await SiteSettings.load();
+        final target = settings.browsing.savedPages('favorite').single;
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(
+          'saved_pages',
+          jsonEncode([
+            saved,
+            {'collection': 'favorite', 'bad': true},
+            {...saved, 'collection': 'watchLater'},
+            null,
+          ]),
+        );
+        if (operation == 'toggle') {
+          final site = Catalog.parse(
+            '''{"schemaVersion":1,"version":"1","sites":[{"id":"demo","name":"Demo","mark":"D","categories":[],"url":"https://example.com","hosts":["example.com"],"rules":[]}]}''',
+          ).sites.single;
+          await settings.browsing.toggleSavedPage(
+            site,
+            Uri.parse('https://example.com/new'),
+            'New',
+            'favorite',
+          );
+        } else if (operation == 'remove') {
+          await settings.browsing.removeSavedPage(target);
+        }
+        final restored = (await SiteSettings.load()).browsing;
+        expect(restored.savedPages('watchLater').single.title, 'Saved');
+        expect(
+          restored.savedPages('favorite').length,
+          operation == 'toggle'
+              ? 2
+              : operation == 'remove'
+              ? 0
+              : 1,
+        );
+      },
+    );
+  }
 }

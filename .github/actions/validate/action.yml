@@ -42,6 +42,7 @@ runs:
       run: |
         npm --prefix tool/extension ci --ignore-scripts
         npm --prefix tool/extension run build
+        git diff --exit-code -- extension tool/extension/compatibility.generated.json
         npm --prefix tool/extension test
         python3 tool/generate_shared.py --check
     - name: Install Flutter NDK before Gradle configuration

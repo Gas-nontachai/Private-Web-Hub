@@ -49,11 +49,11 @@ globalThis.adguard = {
     const cosmetic = engine.getCosmeticResult(req, result.getCosmeticOption());
     const overrides = entry(context);
     const enabled = (rule) => !overrides.some((item) => item.disabledRules.includes(text(rule)));
-    const collect = (group, ext = false) => ['elementHiding', 'CSS'].flatMap((key) =>
+    const collect = (group) => ['elementHiding', 'CSS'].flatMap((key) =>
       cosmetic[key][group].filter(enabled).map((rule) => key === 'CSS' ? rule.getContent() : `${rule.getContent()} { display: none !important; }`));
     return {
       css: [...new Set([...collect('generic'), ...collect('specific')])],
-      extended: [...new Set([...collect('genericExtCss', true), ...collect('specificExtCss', true)])],
+      extended: [...new Set([...collect('genericExtCss'), ...collect('specificExtCss')])],
       scripts: cosmetic.getScriptRules().filter((rule) => rule.isScriptlet && enabled(rule)).flatMap((rule) => {
         const data = rule.getScriptletData();
         // Click/tap automation belongs exclusively to the app's existing runtime.

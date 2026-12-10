@@ -1,5 +1,5 @@
 import { TsWebExtension, MESSAGE_HANDLER_NAME } from '@adguard/tswebextension/mv3';
-import { configuration, normalizeSettings, FILTER_IDS } from './config.js';
+import { configuration, normalizeSettings } from './config.js';
 import rules from './compatibility.generated.json';
 
 const KEY = 'movieExtensionAdguard';

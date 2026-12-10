@@ -27,7 +27,6 @@ class BrowserPage extends StatefulWidget {
     required this.settings,
     this.initialUrl,
     this.onLoadStateChanged,
-    this.handleSystemBack = true,
     this.loadTimeout,
     this.adGuardEngine,
   });
@@ -36,7 +35,6 @@ class BrowserPage extends StatefulWidget {
   final SiteSettings settings;
   final Uri? initialUrl;
   final ValueChanged<BrowserLoadState>? onLoadStateChanged;
-  final bool handleSystemBack;
   final Duration? loadTimeout;
   final AdGuardEngine? adGuardEngine;
 
@@ -292,9 +290,9 @@ class _BrowserPageState extends State<BrowserPage> with RouteAware {
   Widget build(BuildContext context) {
     final script = _script;
     return PopScope(
-      canPop: !widget.handleSystemBack,
+      canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
-        if (didPop || !widget.handleSystemBack) return;
+        if (didPop) return;
         final c = _controller;
         if (c != null && await c.canGoBack()) {
           await c.goBack();
