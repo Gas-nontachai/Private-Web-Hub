@@ -6,6 +6,8 @@ Historical summaries below are based on changes between Git tags, not device-tes
 
 ## [Unreleased]
 
+## [1.2.4]
+
 ### Added
 - Show release changes in the in-app update dialog, with skipped versions available as expandable sections.
 - Link to release history and keep the latest APK available when older release notes cannot be loaded.
