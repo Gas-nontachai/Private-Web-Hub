@@ -3,16 +3,100 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'tv_remote.dart';
 
 Future<String?> installedVersion() =>
     const MethodChannel('mv/app').invokeMethod<String>('version');
 
+class ReleaseChanges {
+  const ReleaseChanges(this.tag, this.text);
+  final String tag;
+  final String text;
+}
+
 class AppUpdate {
-  const AppUpdate(this.tag, this.url);
+  const AppUpdate(
+    this.tag,
+    this.url, {
+    this.changes = const [],
+    this.historyIncomplete = false,
+  });
   final String tag;
   final Uri url;
+  final List<ReleaseChanges> changes;
+  final bool historyIncomplete;
+}
+
+String releaseChangesText(dynamic body) {
+  if (body is! String) return '';
+  final marked = RegExp(
+    r'<!-- muan:changes:start -->([\s\S]*?)<!-- muan:changes:end -->',
+  ).firstMatch(body);
+  // Older releases have no markers; only read their What's New section.
+  final section =
+      marked?.group(1) ??
+      RegExp(
+        r"^## What['’]s new[^\n]*\n([\s\S]*?)(?=^## |$(?![\s\S]))",
+        multiLine: true,
+        caseSensitive: false,
+      ).firstMatch(body)?.group(1) ??
+      '';
+  return section
+      .replaceAll(RegExp(r'!\[[^\]]*\]\([^)]*\)'), '')
+      .replaceAllMapped(RegExp(r'\[([^\]]+)\]\([^)]*\)'), (m) => m[1]!)
+      .replaceAll(RegExp(r'<[^>]*>'), '')
+      .replaceAll(RegExp(r'^#{1,6}\s+', multiLine: true), '')
+      .replaceAll('**', '')
+      .replaceAll('`', '')
+      .trim();
+}
+
+List<int>? _version(String value) {
+  final match = RegExp(r'^v?(\d+)\.(\d+)\.(\d+)$').firstMatch(value);
+  return match == null
+      ? null
+      : [for (var i = 1; i <= 3; i++) int.parse(match[i]!)];
+}
+
+int _compareVersions(List<int> a, List<int> b) {
+  for (var i = 0; i < 3; i++) {
+    final comparison = a[i].compareTo(b[i]);
+    if (comparison != 0) return comparison;
+  }
+  return 0;
+}
+
+List<ReleaseChanges> collectReleaseChanges(
+  List<dynamic> releases,
+  String installed,
+  String latest,
+) {
+  final currentVersion = _version(installed)!;
+  final latestVersion = _version(latest)!;
+  final changes = <String, ReleaseChanges>{};
+  for (final release in releases.whereType<Map<String, dynamic>>()) {
+    final tag = release['tag_name'];
+    if (tag is! String ||
+        !tag.startsWith('v') ||
+        release['draft'] == true ||
+        release['prerelease'] == true) {
+      continue;
+    }
+    final version = _version(tag);
+    if (version == null ||
+        _compareVersions(version, currentVersion) <= 0 ||
+        _compareVersions(version, latestVersion) > 0) {
+      continue;
+    }
+    changes.putIfAbsent(
+      tag,
+      () => ReleaseChanges(tag, releaseChangesText(release['body'])),
+    );
+  }
+  return changes.values.toList()
+    ..sort((a, b) => _compareVersions(_version(b.tag)!, _version(a.tag)!));
 }
 
 AppUpdate? parseUpdate(
@@ -39,7 +123,15 @@ AppUpdate? parseUpdate(
   for (var i = 1; i <= 3; i++) {
     final comparison = int.parse(latest[i]!).compareTo(int.parse(current[i]!));
     if (comparison != 0) {
-      return comparison > 0 ? AppUpdate(tag as String, url) : null;
+      return comparison > 0
+          ? AppUpdate(
+              tag as String,
+              url,
+              changes: [
+                ReleaseChanges(tag, releaseChangesText(release['body'])),
+              ],
+            )
+          : null;
     }
   }
   return null;
@@ -51,28 +143,139 @@ Future<AppUpdate?> fetchUpdate(
   bool isTv = false,
 }) async {
   final http = client ?? HttpClient();
+  Future<dynamic> requestJson(String path) async {
+    final request = await http.getUrl(
+      Uri.parse('https://api.github.com/repos/Gas-nontachai/muan/$path'),
+    );
+    request.headers.set('Accept', 'application/vnd.github+json');
+    final response = await request.close();
+    if (response.statusCode != HttpStatus.ok) {
+      throw HttpException('Release request failed: ${response.statusCode}');
+    }
+    return jsonDecode(await response.transform(utf8.decoder).join());
+  }
+
   try {
-    return await (() async {
-      final request = await http.getUrl(
-        Uri.parse(
-          'https://api.github.com/repos/Gas-nontachai/muan/releases/latest',
+    final release = await requestJson(
+      'releases/latest',
+    ).timeout(const Duration(seconds: 10)) as Map<String, dynamic>;
+    final update = parseUpdate(release, installed, isTv: isTv);
+    if (update == null) return null;
+    try {
+      // Bound the optional history lookup; unavailable notes never block an APK.
+      final history = await requestJson(
+        'releases?per_page=100',
+      ).timeout(const Duration(seconds: 3)) as List<dynamic>;
+      return AppUpdate(
+        update.tag,
+        update.url,
+        changes: collectReleaseChanges(
+          [release, ...history],
+          installed,
+          update.tag,
         ),
+        historyIncomplete: history.length >= 100,
       );
-      request.headers.set('Accept', 'application/vnd.github+json');
-      final response = await request.close();
-      if (response.statusCode != HttpStatus.ok) {
-        throw HttpException('Release request failed: ${response.statusCode}');
-      }
-      final release = jsonDecode(await response.transform(utf8.decoder).join());
-      return parseUpdate(
-        release as Map<String, dynamic>,
-        installed,
-        isTv: isTv,
+    } catch (_) {
+      return AppUpdate(
+        update.tag,
+        update.url,
+        changes: update.changes,
+        historyIncomplete: true,
       );
-    })().timeout(const Duration(seconds: 10));
+    }
   } finally {
     http.close(force: true);
   }
+}
+
+class UpdateAvailableDialog extends StatelessWidget {
+  const UpdateAvailableDialog({
+    super.key,
+    required this.installed,
+    required this.update,
+  });
+  final String installed;
+  final AppUpdate update;
+
+  Widget _notes(ReleaseChanges changes) => Text(
+    changes.text.isEmpty
+        ? 'No change details provided for this version.'
+        : changes.text,
+  );
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    scrollable: true,
+    title: const Text('Update available'),
+    content: SizedBox(
+      width: 440,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Installed: $installed\nLatest: ${update.tag}'),
+          const SizedBox(height: 20),
+          Text("What's new", style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          for (final changes in update.changes)
+            if (changes.tag == update.tag) ...[
+              Text(changes.tag, style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 8),
+              _notes(changes),
+            ] else
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: Text(changes.tag),
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: _notes(changes),
+                  ),
+                ],
+              ),
+          if (update.changes.isEmpty)
+            const Text('No change details provided for this version.'),
+          if (update.historyIncomplete) ...[
+            const SizedBox(height: 12),
+            const Text(
+              'Some earlier releases may be missing. View release history for more details.',
+            ),
+          ],
+          TextButton(
+            onPressed: () async {
+              try {
+                final opened = await launchUrl(
+                  Uri.parse('https://github.com/Gas-nontachai/muan/releases'),
+                  mode: LaunchMode.externalApplication,
+                );
+                if (!opened) throw StateError('Could not open release history');
+              } catch (_) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Could not open release history'),
+                    ),
+                  );
+                }
+              }
+            },
+            child: const Text('View release history'),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Later'),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.pop(context, true),
+        child: const Text('Download'),
+      ),
+    ],
+  );
 }
 
 Future<void> checkForUpdates(BuildContext context, {bool manual = true}) async {
@@ -96,22 +299,8 @@ Future<void> checkForUpdates(BuildContext context, {bool manual = true}) async {
     }
     final download = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Update available'),
-        content: Text('Installed: $installed\nLatest: ${update.tag}'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Later'),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(context, true);
-            },
-            child: const Text('Download'),
-          ),
-        ],
-      ),
+      builder: (context) =>
+          UpdateAvailableDialog(installed: installed, update: update),
     );
     if (download == true && context.mounted) {
       await showDialog<void>(
@@ -137,9 +326,7 @@ Future<void> downloadUpdate(
 }) async {
   if (url.scheme != 'https' ||
       url.host != 'github.com' ||
-      !url.path.startsWith(
-        '/Gas-nontachai/muan/releases/download/',
-      ) ||
+      !url.path.startsWith('/Gas-nontachai/muan/releases/download/') ||
       !url.path.endsWith('.apk')) {
     throw const FormatException('Invalid update download URL');
   }
