@@ -14,6 +14,8 @@
   let pipActive = false;
   let artworkImage;
   const spotify = location.hostname === 'open.spotify.com';
+  const spotifyControls = new Map();
+  let spotifyStore;
   let spotifySong;
   const tracked = new WeakSet();
   const mediaRefs = new Set();
@@ -59,14 +61,39 @@
     for (const key of ['title', 'artist', 'artwork']) state[key] = typeof value[key] === 'string' ? value[key].slice(0, key === 'artwork' ? 2048 : 200) : '';
     frameStates.set(frame, {state, at: Date.now()});
   });
+  function spotifyPlayback() {
+    if (!spotify) return null;
+    try {
+      if (!spotifyStore) {
+        // shortcut: Spotify's React provider owns playback even when its UI is unmounted; revisit if its store changes.
+        for (const element of [...document.querySelectorAll('[data-testid]')].slice(0, 16)) {
+          const key = Object.keys(element).find(key => key.startsWith('__reactFiber$'));
+          let fiber = element[key];
+          for (let depth = 0; fiber && depth < 100; depth++, fiber = fiber.return) {
+            const store = fiber.memoizedProps?.value?.store;
+            if (typeof store?.getState === 'function' && typeof store.dispatch === 'function') {
+              spotifyStore = store;
+              break;
+            }
+          }
+          if (spotifyStore) break;
+        }
+      }
+      return spotifyStore?.getState()?.playback?.current;
+    } catch (_) { return null; }
+  }
   function coverImage() {
     if (location.hostname === 'music.youtube.com') return document.querySelector('ytmusic-player #song-image img');
     if (spotify) {
+      const image = spotifyPlayback()?.track_window?.current_track?.album?.images?.[0];
+      if (typeof image?.url === 'string' && image.url.startsWith('https://i.scdn.co/')) {
+        return {currentSrc: image.url, naturalWidth: image.width || 1, naturalHeight: image.height || 1};
+      }
       const background = document.querySelector('[data-testid="npv-cover-art"]')?.style.backgroundImage;
       const src = background?.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
       if (src) return {currentSrc: src, naturalWidth: 1, naturalHeight: 1};
-      const image = document.querySelector('[data-testid="floating-now-playing-bar"] img, [data-testid="now-playing-widget"] img');
-      return image?.currentSrc ? image : spotifySong?.cover;
+      const cover = document.querySelector('[data-testid="floating-now-playing-bar"] img, [data-testid="now-playing-widget"] img');
+      return cover?.currentSrc ? cover : spotifySong?.cover;
     }
     return null;
   }
@@ -103,9 +130,19 @@
   }
   function skipButton(action) {
     if (spotify) {
+      const disallowed = spotifyPlayback()?.disallows?.[action === 'next' ? 'skipping_next' : 'skipping_prev'] === true;
       const button = document.querySelector(action === 'next'
         ? '[data-testid="npv-skip-forward-button"]' : '[data-testid="npv-skip-previous-button"]');
-      return button && !button.disabled && button.getAttribute('aria-disabled') !== 'true' ? button : null;
+      if (button) {
+        const enabled = !disallowed && !button.disabled && button.getAttribute('aria-disabled') !== 'true';
+        // shortcut: retain Spotify's React dispatch while controls are unmounted; revisit if its UI framework changes.
+        const props = Object.keys(button).find(key => key.startsWith('__reactProps$'));
+        const invoke = button[props]?.onClick;
+        spotifyControls.set(action, {enabled, invoke: typeof invoke === 'function' ? invoke : null});
+        return enabled ? button : null;
+      }
+      const control = spotifyControls.get(action);
+      return !disallowed && control?.enabled && control.invoke ? {click: () => control.invoke()} : null;
     }
     const selectors = action === 'next'
       ? ['ytmusic-player-bar .next-button', '.ytp-next-button', 'button.player-middle-controls-prev-next-button[aria-label="Next video"]']
@@ -122,12 +159,14 @@
       const metadata = navigator.mediaSession?.metadata;
       const youtube = location.hostname === 'youtube.com' || location.hostname.endsWith('.youtube.com');
       const music = location.hostname === 'music.youtube.com';
+      const track = spotifyPlayback()?.track_window?.current_track;
       const data = youtube ? document.querySelector('#movie_player')?.getVideoData?.() : null;
       const player = spotify ? document.querySelector('[data-testid="npv-metadata-container"]') ||
         document.querySelector('[data-testid="floating-now-playing-bar"], [data-testid="now-playing-widget"]') : null;
-      const title = (music ? document.querySelector('ytmusic-player-bar .title')
+      const title = (typeof track?.name === 'string' ? track.name : '') || (music ? document.querySelector('ytmusic-player-bar .title')
         : player?.querySelector('[data-testid="context-item-info-title"], a[href^="/track/"], span'))?.textContent?.trim();
-      const artist = (music ? document.querySelector('ytmusic-player-bar .byline')
+      const artist = (Array.isArray(track?.artists) ? track.artists.map(artist => artist?.name).filter(name => typeof name === 'string').join(', ') : '') ||
+        (music ? document.querySelector('ytmusic-player-bar .byline')
         : player?.querySelector('[data-testid="context-item-info-artist"], a[href^="/artist/"], span[data-encore-id="text"]'))?.textContent?.trim();
       const image = coverImage();
       if (spotify && el) {

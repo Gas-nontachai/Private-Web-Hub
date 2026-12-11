@@ -445,3 +445,71 @@ for (const [action, selector] of [['next', '[data-testid="npv-skip-forward-butto
     assert.equal(clicks, 1);
   });
 }
+
+test('Spotify skip still dispatches after navigation unmounts its React button', () => {
+  const {env, api} = spotifyFixture();
+  let dispatches = 0, visible = true;
+  const button = {disabled: false, isConnected: true, getAttribute: () => null,
+    __reactProps$fixture: {onClick() { dispatches++; }},
+    click() { if (this.isConnected) this.__reactProps$fixture.onClick(); }};
+  env.document.querySelector = selector => visible && selector === '[data-testid="npv-skip-forward-button"]' ? button : null;
+  assert.equal(api.snapshot().next, true);
+  visible = false; button.isConnected = false;
+  assert.equal(api.snapshot().next, true);
+  api.command('next');
+  assert.equal(dispatches, 1);
+  visible = true; button.isConnected = true; button.disabled = true;
+  assert.equal(api.snapshot().next, false);
+  visible = false; button.isConnected = false;
+  assert.equal(api.snapshot().next, false);
+  api.command('next');
+  assert.equal(dispatches, 1);
+});
+
+test('Spotify does not advertise an unmounted control without a usable dispatch handler', () => {
+  const {env, api} = spotifyFixture();
+  let visible = true;
+  const button = {disabled: false, getAttribute: () => null, click() {}};
+  env.document.querySelector = selector => visible && selector === '[data-testid="npv-skip-forward-button"]' ? button : null;
+  assert.equal(api.snapshot().next, true);
+  visible = false;
+  assert.equal(api.snapshot().next, false);
+});
+
+test('Spotify updates artwork and notification metadata after skipping with now playing unmounted', async () => {
+  const current = {track_window: {current_track: {name: 'Original song',
+    artists: [{name: 'Original artist'}], album: {images: [{url: 'https://i.scdn.co/image/original', width: 300, height: 300}]}}}, disallows: {}};
+  const store = {getState: () => ({playback: {current}}), dispatch() {}};
+  const node = {__reactFiber$fixture: {return: {memoizedProps: {value: {store}}}}};
+  const {env, api} = spotifyFixture(env => {
+    env.document.querySelectorAll = selector => selector === '[data-testid]' ? [node] : [];
+  });
+  const audio = new env.HTMLMediaElement();
+  audio.currentSrc = 'blob:spotify/original'; await audio.play();
+  let visible = true, dispatches = 0;
+  const button = {disabled: false, getAttribute: () => null, __reactProps$fixture: {onClick() {
+    dispatches++;
+    current.track_window.current_track = {name: 'Next song', artists: [{name: 'Next artist'}],
+      album: {images: [{url: 'https://i.scdn.co/image/next', width: 640, height: 640}]}};
+    audio.currentSrc = 'blob:spotify/next';
+  }}};
+  env.document.querySelector = selector => visible && selector === '[data-testid="npv-skip-forward-button"]' ? button : null;
+  assert.equal(api.snapshot().title, 'Original song');
+  const overlay = {src: '', hidden: true}; env.document.createElement = () => overlay;
+  api.pip(true);
+  visible = false;
+  api.command('next');
+  const state = api.snapshot();
+  assert.equal(dispatches, 1);
+  assert.equal(state.title, 'Next song');
+  assert.equal(state.artist, 'Next artist');
+  assert.equal(state.artwork, 'https://i.scdn.co/image/next');
+  assert.equal(state.pip, true);
+  assert.equal(state.aspectRatio, 1);
+  assert.equal(overlay.hidden, false);
+  assert.equal(overlay.src, state.artwork);
+  current.disallows.skipping_next = true;
+  assert.equal(api.snapshot().next, false);
+  api.command('next');
+  assert.equal(dispatches, 1);
+});
