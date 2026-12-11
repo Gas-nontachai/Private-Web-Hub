@@ -105,20 +105,42 @@ by [tool/release/generate_release_notes.py](../tool/release/generate_release_not
 without building the app:
 
 ```sh
-python3 -m tool.release.generate_release_notes v1.0.0 --output release-notes.md
+python3 -m tool.release.generate_release_notes v1.2.3 --output release-notes.md
 ```
 
-To update notes for an existing release without rebuilding or changing its assets:
+Write user-facing changes in the root [CHANGELOG.md](../CHANGELOG.md), under
+`## [Unreleased]`. Use concise English bullets grouped under `### Added`,
+`### Changed` and `### Fixed` only where needed. Do not include banners, download
+links or installation instructions in these entries.
+
+Before releasing `v1.2.4`, move the changes actually included in that release into
+`## [1.2.4]` below Unreleased, commit the changelog with the code, then create the
+tag. Optional dates use `## [1.2.4] - YYYY-MM-DD`. There is no per-version notes file.
+The generator selects only that version's section and inserts it into **What's new**;
+HTML comment markers identify the same text for the in-app dialog. Missing, empty
+or duplicate entries fail generation before publication; Unreleased is never used
+as a fallback. Historical summaries currently cover 1.2.0 through 1.2.3.
+
+The app reads the published GitHub release body, shows the latest version's changes,
+and folds earlier versions newer than the installed version into expandable sections.
+Only the latest APK for the device is downloaded; intermediate APKs are not needed.
+History is an optional lookup of up to 100 releases with a three-second timeout.
+If it is unavailable or may be truncated, the dialog says so and links to release
+history. Older bodies with a **What's New** heading are supported; unstructured
+bodies show a no-details message rather than the entire marketing page.
+
+Changing the changelog does not update published release bodies or move existing tags.
+To explicitly update notes for an existing release without rebuilding or changing its assets:
 
 ```sh
-gh release edit v1.0.0 --notes-file release-notes.md
+gh release edit v1.2.3 --notes-file release-notes.md
 ```
 
 Commit and push the pipeline changes first, then push a new tag:
 
 ```sh
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.2.4
+git push origin v1.2.4
 ```
 
 Alternatively, run **Release** using `workflow_dispatch` and supply an **existing**

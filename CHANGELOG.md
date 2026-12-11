@@ -1,0 +1,58 @@
+# Changelog
+
+Notable user-facing changes are recorded here, newest first, following
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Historical summaries below are based on changes between Git tags, not device-test results.
+
+## [Unreleased]
+
+### Added
+- Show release changes in the in-app update dialog, with skipped versions available as expandable sections.
+- Link to release history and keep the latest APK available when older release notes cannot be loaded.
+
+### Changed
+- Refresh the release page with Muan branding, prominent platform download buttons and collapsible installation guides.
+- Maintain release changes in this single changelog, shared by GitHub Releases and the in-app update dialog.
+
+## [1.2.3]
+
+### Added
+- Detect and control compatible media players inside iframes.
+- Support Spotify track information and cover artwork in media playback controls.
+- Show previous and next actions in picture-in-picture when the player supports them.
+
+### Changed
+- Improve Spotify playback detection, skip controls and button availability handling.
+- Refine picture-in-picture eligibility and media runtime initialization.
+
+## [1.2.2]
+
+### Changed
+- Simplify saved-page reading and removal to use the same data handling.
+- Standardize system Back handling in the in-app browser.
+
+### Fixed
+- Keep valid saved pages available when another stored entry is damaged.
+- Remove a height constraint that limited the Chrome extension popup.
+
+## [1.2.1]
+
+### Added
+- Android phone app shortcuts for frequently visited websites and favorites.
+- Local website usage statistics to rank shortcut destinations, with a reset option in Settings.
+
+### Changed
+- Redesign the Chrome extension popup with Explore, Protection and About views, plus AdGuard controls.
+- Refresh the README with Muan branding and a separate technical guide.
+
+## [1.2.0]
+
+### Added
+- Spotify in the website catalog, with the navigation permissions needed to open it.
+
+### Changed
+- Refresh Muan app icons and Android TV branding.
+- Allow websites to appear in multiple categories for browsing and filtering.
+
+### Fixed
+- Prevent playback from stopping while Android is preparing to enter picture-in-picture mode.

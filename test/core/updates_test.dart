@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:async';
 
@@ -66,11 +67,208 @@ class DownloadClient extends Fake implements HttpClient {
   Future<HttpClientRequest> getUrl(Uri url) async => DownloadRequest(response);
 }
 
+class ReleaseRequest extends DownloadRequest {
+  ReleaseRequest(super.response);
+  @override
+  HttpHeaders get headers => TestHeaders();
+}
+
+class TestHeaders extends Fake implements HttpHeaders {
+  @override
+  void set(String name, Object value, {bool preserveHeaderCase = false}) {}
+}
+
+class ReleaseClient extends Fake implements HttpClient {
+  ReleaseClient(this.latest, this.history);
+  final Map<String, dynamic> latest;
+  final List<dynamic>? history;
+  bool closed = false;
+  final paths = <String>[];
+
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) async {
+    paths.add(url.path);
+    if (!url.path.endsWith('/latest') && history == null) {
+      throw const SocketException('history unavailable');
+    }
+    return ReleaseRequest(
+      DownloadResponse([
+        utf8.encode(
+          jsonEncode(url.path.endsWith('/latest') ? latest : history),
+        ),
+      ]),
+    );
+  }
+
+  @override
+  void close({bool force = false}) => closed = true;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final apkUrl = Uri.parse(
     'https://github.com/Gas-nontachai/muan/releases/download/v1.0.1/Muan-v1.0.1.apk',
+  );
+
+  test('extracts changes without marketing, images or installation copy', () {
+    expect(releaseChangesText(null), '');
+    expect(releaseChangesText('Only marketing copy'), '');
+    expect(
+      releaseChangesText(
+        "## What's New\n### Fixed\n- **Playback** [fix](https://example.com).\n\n## Installation\nInstall this.",
+      ),
+      'Fixed\n- Playback fix.',
+    );
+    expect(releaseChangesText("## What's new\n- At the end."), '- At the end.');
+    expect(
+      releaseChangesText(
+        'Hero\n<!-- muan:changes:start -->\n- New player\n![image](https://example.com/a.png)\n<!-- muan:changes:end -->\nDownload',
+      ),
+      '- New player',
+    );
+  });
+
+  test('aggregates only skipped stable versions, numerically newest first', () {
+    final notes = collectReleaseChanges(
+      [
+        {...release('1.9.0'), 'body': "## What's new\n- Old fix"},
+        release('1.8.0'),
+        release('1.10.0'),
+        release('1.11.0'),
+        release('1.9.0'),
+        {...release('1.9.1'), 'prerelease': true},
+        {...release('1.9.2'), 'draft': true},
+        {'tag_name': 'v1.10.0-beta'},
+        {'tag_name': 'invalid'},
+      ],
+      '1.8.0',
+      'v1.10.0',
+    );
+    expect(notes.map((n) => n.tag), ['v1.10.0', 'v1.9.0']);
+    expect(notes.last.text, '- Old fix');
+    expect(notes.first.text, '');
+  });
+
+  test('loads history once and retains latest device APK', () async {
+    final client = ReleaseClient(release('1.3.0'), [
+      release('1.1.0'),
+      release('1.2.0'),
+    ]);
+    final update = await fetchUpdate('1.0.0', client: client);
+    expect(update!.tag, 'v1.3.0');
+    expect(update.changes.map((n) => n.tag), ['v1.3.0', 'v1.2.0', 'v1.1.0']);
+    expect(update.historyIncomplete, isFalse);
+    expect(client.paths, hasLength(2));
+    expect(client.closed, isTrue);
+  });
+
+  test(
+    'history failure cannot block latest download; current app skips history',
+    () async {
+      final client = ReleaseClient({
+        ...release('1.3.0'),
+        'body': "## What's new\n- Fixed playback",
+      }, null);
+      final update = await fetchUpdate('1.0.0', client: client);
+      expect(update!.url.path, '/app.apk');
+      expect(update.changes.single.text, '- Fixed playback');
+      expect(update.historyIncomplete, isTrue);
+      expect(client.closed, isTrue);
+      final current = ReleaseClient(release('1.0.0'), null);
+      expect(await fetchUpdate('1.0.0', client: current), isNull);
+      expect(current.paths, hasLength(1));
+    },
+  );
+
+  testWidgets(
+    'one update dialog expands skipped changes and downloads latest',
+    (tester) async {
+      bool? download;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () async {
+                  download = await showDialog<bool>(
+                    context: context,
+                    builder: (_) => UpdateAvailableDialog(
+                      installed: '1.0.0',
+                      update: AppUpdate(
+                        'v1.3.0',
+                        apkUrl,
+                        changes: const [
+                          ReleaseChanges('v1.3.0', '- Latest fixes'),
+                          ReleaseChanges('v1.2.0', '- Earlier fixes'),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('Check'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Check'));
+      await tester.pumpAndSettle();
+      expect(find.text('Update available'), findsOneWidget);
+      expect(find.text('- Latest fixes'), findsOneWidget);
+      expect(find.text('- Earlier fixes'), findsNothing);
+      await tester.tap(find.text('v1.2.0'));
+      await tester.pumpAndSettle();
+      expect(find.text('- Earlier fixes'), findsOneWidget);
+      await tester.ensureVisible(find.text('Download'));
+      await tester.tap(find.text('Download'));
+      await tester.pumpAndSettle();
+      expect(download, isTrue);
+    },
+  );
+
+  testWidgets(
+    'long update notes scroll on small and landscape screens with large text',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      for (final size in [const Size(375, 812), const Size(812, 375)]) {
+        tester.view.physicalSize = size;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData.dark(),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear(2),
+                disableAnimations: true,
+              ),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: UpdateAvailableDialog(
+                installed: '1.0.0',
+                update: AppUpdate(
+                  'v1.3.0',
+                  apkUrl,
+                  historyIncomplete: true,
+                  changes: [
+                    ReleaseChanges(
+                      'v1.3.0',
+                      List.filled(30, '- Playback improvements.').join('\n'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Download'), findsOneWidget);
+        expect(find.text('Later'), findsOneWidget);
+      }
+    },
   );
 
   test('selects the TV APK only for TV devices', () {
